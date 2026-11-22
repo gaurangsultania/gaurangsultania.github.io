@@ -42,6 +42,13 @@ export default function CosmicLanding({ opened, onOpen, onEntered, reduced }) {
   const hitRef = useRef(null)
   const busy = useRef(false)
   const [isMobile] = useState(() => window.innerWidth < 768)
+  // the room behind the door covers the whole screen: let the galaxy rest
+  const [covered, setCovered] = useState(false)
+  useEffect(() => {
+    const on = (e) => setCovered(!!e.detail)
+    window.addEventListener('room:cover', on)
+    return () => window.removeEventListener('room:cover', on)
+  }, [])
 
   useEffect(() => {
     // the switch unmounts with the scene — don't strand audio playing
@@ -162,6 +169,7 @@ export default function CosmicLanding({ opened, onOpen, onEntered, reduced }) {
       {/* the universe — fixed behind everything for the whole page */}
       <div className="fixed inset-0 -z-10 pointer-events-none">
         <Canvas
+          frameloop={covered ? 'never' : 'always'}
           dpr={[1, 1.75]}
           gl={{ antialias: false, powerPreference: 'high-performance' }}
           camera={{ position: [0, 0, 46], fov: 60, near: 0.1, far: 400 }}

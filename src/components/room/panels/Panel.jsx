@@ -4,7 +4,7 @@ import { lockScroll } from '../../../lib/smoothScroll'
 
 // A sheet that slides over the room. The room keeps breathing behind it
 // (paused, to save battery) and Esc / the backdrop / ✕ close it.
-export default function Panel({ title, kicker, accent, onClose, children }) {
+export default function Panel({ title, kicker, accent, side = 'right', onClose, children }) {
   const sheet = useRef(null)
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export default function Panel({ title, kicker, accent, onClose, children }) {
 
   return (
     <motion.div
-      className="room-panel-layer"
+      className={`room-panel-layer room-panel-layer--${side}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -37,9 +37,9 @@ export default function Panel({ title, kicker, accent, onClose, children }) {
         aria-label={title}
         className="room-panel"
         style={{ '--accent': accent }}
-        initial={{ x: 40, y: 0, opacity: 0, rotate: 1.5 }}
+        initial={{ x: side === 'left' ? -40 : 40, y: 0, opacity: 0, rotate: side === 'left' ? -1.5 : 1.5 }}
         animate={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
-        exit={{ x: 40, opacity: 0, rotate: 1 }}
+        exit={{ x: side === 'left' ? -40 : 40, opacity: 0, rotate: side === 'left' ? -1 : 1 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
       >
         <header className="room-panel__head">

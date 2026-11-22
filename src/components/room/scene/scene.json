@@ -1,0 +1,88 @@
+{
+  "_readme": "All coordinates are pixels in the painting (size). Edit visually with ?edit=1 on the room page, then paste the copied JSON here.",
+  "size": [1920, 1080],
+  "textures": {
+    "base": "room/greybox/room.webp",
+    "depth": "room/greybox/depth.webp"
+  },
+  "parallax": { "focus": 0.3, "strength": 0.02 },
+  "outside": { "skyTop": 285, "horizon": 520 },
+  "mobileStartX": 1560,
+  "hotspots": [
+    {
+      "id": "music",
+      "label": "Music",
+      "caption": "songs I make",
+      "tag": [330, 820],
+      "poly": [[30, 700], [80, 455], [200, 265], [385, 318], [470, 520], [565, 465], [660, 700], [650, 905], [470, 905], [150, 995]]
+    },
+    {
+      "id": "photos",
+      "label": "Photos",
+      "caption": "through my lens",
+      "tag": [695, 500],
+      "poly": [[618, 292], [772, 292], [772, 478], [618, 478]]
+    },
+    {
+      "id": "product",
+      "label": "Product",
+      "caption": "case studies",
+      "tag": [1560, 715],
+      "poly": [[1432, 212], [1666, 168], [1666, 445], [1600, 455], [1665, 540], [1662, 700], [1550, 718], [1466, 690], [1468, 515], [1520, 470], [1432, 470]]
+    },
+    {
+      "id": "tech",
+      "label": "Technology",
+      "caption": "things I've built",
+      "tag": [1785, 745],
+      "poly": [[1690, 495], [1840, 485], [1840, 715], [1745, 738], [1690, 700]]
+    },
+    {
+      "id": "reading",
+      "label": "Reading",
+      "caption": "books I've read",
+      "tag": [900, 735],
+      "poly": [[690, 755], [1105, 755], [1105, 525], [1200, 525], [1200, 800], [1310, 940], [1310, 1040], [690, 1020]]
+    }
+  ],
+  "window": [
+    [[800, 295], [900, 295], [900, 415], [800, 415]],
+    [[910, 295], [1010, 295], [1010, 415], [910, 415]],
+    [[1020, 295], [1120, 295], [1120, 415], [1020, 415]],
+    [[800, 423], [900, 423], [900, 543], [800, 543]],
+    [[910, 423], [1010, 423], [1010, 543], [910, 543]],
+    [[1020, 423], [1120, 423], [1120, 543], [1020, 543]]
+  ],
+  "screens": [
+    { "kind": "daw", "depth": 0.6, "quad": [[268, 566], [404, 543], [411, 616], [268, 641]] },
+    { "kind": "wireframe", "depth": 0.62, "quad": [[1478, 528], [1652, 547], [1652, 682], [1478, 672]] },
+    { "kind": "code", "depth": 0.62, "quad": [[1707, 522], [1823, 509], [1823, 652], [1707, 660]] }
+  ],
+  "glows": [
+    { "at": [1150, 580], "r": 300, "color": "#ffb46b", "power": 0.42, "mode": "flicker" },
+    { "at": [1150, 588], "r": 55, "color": "#ffe6bd", "power": 0.55, "mode": "flicker" },
+    { "at": [340, 592], "r": 190, "color": "#8fb8ff", "power": 0.28, "mode": "steady" },
+    { "at": [1565, 605], "r": 250, "color": "#8fd0ff", "power": 0.26, "mode": "steady" },
+    { "at": [1765, 585], "r": 170, "color": "#9fffd5", "power": 0.2, "mode": "steady" },
+    { "at": [960, 420], "r": 330, "color": "#b89cff", "power": 0.12, "mode": "steady" },
+    { "at": [650, 288], "r": 20, "color": "#ffcf7a", "power": 0.8, "mode": "twinkle" },
+    { "at": [700, 302], "r": 20, "color": "#ff9db0", "power": 0.8, "mode": "twinkle" },
+    { "at": [752, 284], "r": 20, "color": "#ffcf7a", "power": 0.8, "mode": "twinkle" },
+    { "at": [840, 264], "r": 20, "color": "#a6e3ff", "power": 0.8, "mode": "twinkle" },
+    { "at": [905, 257], "r": 20, "color": "#ffcf7a", "power": 0.8, "mode": "twinkle" },
+    { "at": [970, 258], "r": 20, "color": "#ff9db0", "power": 0.8, "mode": "twinkle" },
+    { "at": [1035, 260], "r": 20, "color": "#ffcf7a", "power": 0.8, "mode": "twinkle" },
+    { "at": [1105, 263], "r": 20, "color": "#a6e3ff", "power": 0.8, "mode": "twinkle" },
+    { "at": [1185, 292], "r": 20, "color": "#ffcf7a", "power": 0.8, "mode": "twinkle" },
+    { "at": [1245, 300], "r": 20, "color": "#ff9db0", "power": 0.8, "mode": "twinkle" },
+    { "at": [1295, 268], "r": 20, "color": "#ffcf7a", "power": 0.8, "mode": "twinkle" }
+  ],
+  "layers": [
+    { "src": "room/greybox/curtain-l.webp", "kind": "sway", "amp": 3, "speed": 0.7, "phase": 0, "pivot": [783, 262], "reach": 340 },
+    { "src": "room/greybox/curtain-r.webp", "kind": "sway", "amp": 3, "speed": 0.62, "phase": 2.1, "pivot": [1138, 262], "reach": 340 },
+    { "src": "room/greybox/plant-hang.webp", "kind": "sway", "amp": 7, "speed": 0.55, "phase": 1.0, "pivot": [700, 190], "reach": 230 },
+    { "src": "room/greybox/plant-floor.webp", "kind": "sway", "amp": 6, "speed": 0.8, "phase": 0.4, "pivot": [640, 700], "reach": 230 },
+    { "src": "room/greybox/char-body.webp", "kind": "breathe", "amp": 0.018, "speed": 1.9, "phase": 0, "pivot": [565, 880] },
+    { "src": "room/greybox/char-head.webp", "kind": "bob", "amp": 0.06, "speed": 4.45, "phase": 0, "pivot": [565, 668] }
+  ]
+}

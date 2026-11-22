@@ -10,6 +10,7 @@ import Contact from '../components/Contact'
 import Music from '../components/Music'
 import Room, { RoomBar } from '../components/room/Room'
 import { getView, setView } from '../components/room/session'
+import { prefetchScene } from '../components/room/scene/config'
 import { useNotion } from '../hooks/useNotion'
 import { journey } from '../components/cosmic/journey'
 import { scrollToTarget, startSmoothScroll, stopSmoothScroll } from '../lib/smoothScroll'
@@ -24,7 +25,7 @@ export default function Home() {
   const location = useLocation()
   const [params] = useSearchParams()
   // read once: later navigations (opening a corner) must not re-run the landing
-  const [returnTo] = useState(() => location.state?.section ?? (params.get('corner') ? 'room' : undefined))
+  const [returnTo] = useState(() => location.state?.section ?? (params.get('corner') || params.get('edit') ? 'room' : undefined))
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [opened, setOpened] = useState(() => reduced || !!returnTo)
   const [entered, setEntered] = useState(false)
@@ -44,6 +45,13 @@ export default function Home() {
     startSmoothScroll()
     return () => stopSmoothScroll()
   }, [])
+
+  // fetch the room's painting while the visitor is still out among the stars
+  useEffect(() => {
+    if (view !== 'room') return
+    const t = setTimeout(prefetchScene, 2500)
+    return () => clearTimeout(t)
+  }, [view])
 
   useLayoutEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'

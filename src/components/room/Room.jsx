@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
-import RoomArt from './RoomArt'
-import { MOBILE_FOCUS_X, VIEWBOX } from './hotspots'
-import { C } from './iso'
+import RoomScene, { panelSide } from './scene/RoomScene'
+import StaticScene, { SceneEditor } from './scene/StaticScene'
 import Panel from './panels/Panel'
 import WorkPanel from './panels/WorkPanel'
 import MusicPanel from './panels/MusicPanel'
@@ -14,9 +13,15 @@ import ContactPanel from './panels/ContactPanel'
 import { scrollToTarget } from '../../lib/smoothScroll'
 import './room.css'
 
-// The world behind the door: one cosy isometric room. Each corner opens a
-// panel; the open corner lives in the URL (?corner=music) so it's linkable
-// and the browser's Back button closes it.
+// The world behind the door: a painted lo-fi room you stand in. Objects in
+// it open panels; the open corner lives in the URL (?corner=music) so it's
+// linkable and the browser's Back button closes it. ?edit=1 opens the
+// scene editor for tracing hotspots on a new painting.
+
+const C = {
+  mustard: '#f2c14e', blue: '#7fa7c9', peach: '#f6b98f', berry: '#d96c8a',
+  sage: '#9cc08a', lavender: '#b8a5da', terracotta: '#e07a5f',
+}
 
 const PANELS = {
   product: { title: 'Product', kicker: 'the desk', accent: C.mustard, body: () => <WorkPanel initial="product" /> },
@@ -48,21 +53,30 @@ export function useCorner() {
 
 export default function Room() {
   const { corner, open, close } = useCorner()
-  const [hot, setHot] = useState(null)
+  const [params] = useSearchParams()
+  const editing = params.get('edit') === '1'
+  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [noGL, setNoGL] = useState(false)
   const [inView, setInView] = useState(true)
   const [tabHidden, setTabHidden] = useState(() => document.hidden)
   const sectionRef = useRef(null)
-  const scrollerRef = useRef(null)
 
   // nothing needs to breathe while nobody is looking
   useEffect(() => {
+    let covering = false
     const io = new IntersectionObserver(
       ([e]) => {
         setInView(e.isIntersecting)
         // lets shared chrome (the sound toggle) switch to the room's style
         document.documentElement.classList.toggle('in-room', e.intersectionRatio > 0.5)
+        // and lets the galaxy rest while the room fills the screen
+        const c = e.intersectionRatio > 0.97
+        if (c !== covering) {
+          covering = c
+          window.dispatchEvent(new CustomEvent('room:cover', { detail: c }))
+        }
       },
-      { threshold: [0, 0.02, 0.5, 1] }
+      { threshold: [0, 0.02, 0.5, 0.97, 1] }
     )
     io.observe(sectionRef.current)
     const onVis = () => setTabHidden(document.hidden)
@@ -70,45 +84,35 @@ export default function Room() {
     return () => {
       io.disconnect()
       document.documentElement.classList.remove('in-room')
+      window.dispatchEvent(new CustomEvent('room:cover', { detail: false }))
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [])
 
-  // on a narrow screen the room pans sideways; start on the work desks
-  useLayoutEffect(() => {
-    const el = scrollerRef.current
-    if (!el || el.scrollWidth <= el.clientWidth) return
-    const frac = (MOBILE_FOCUS_X - VIEWBOX.x) / VIEWBOX.w
-    el.scrollLeft = frac * el.scrollWidth - el.clientWidth / 2
-  }, [])
-
-  const openCorner = useCallback(
-    (id) => {
-      setHot(null)
-      open(id)
-    },
-    [open]
-  )
-
+  const onFail = useCallback(() => setNoGL(true), [])
   const panel = corner && PANELS[corner]
-  const paused = !!corner || !inView || tabHidden
+  const live = !reduced && !noGL
 
   return (
     <section id="room" ref={sectionRef} className="room-section" aria-label="Gaurang's room">
-      <div ref={scrollerRef} className="room-scroller">
-        <div className={`room-stage${paused ? ' is-paused' : ''}`}>
-          <RoomArt hot={hot} onHover={setHot} onOpen={openCorner} />
-        </div>
-      </div>
-      <p className="room-hint">
-        <span className="room-hint--wide">Every corner is a part of me. Click around.</span>
-        <span className="room-hint--narrow">Drag to look around · tap a label</span>
-      </p>
+      {editing ? (
+        <SceneEditor />
+      ) : live ? (
+        <RoomScene corner={corner} running={inView && !tabHidden} onOpen={open} onFail={onFail} />
+      ) : (
+        <StaticScene onOpen={open} />
+      )}
+      {!editing && (
+        <p className={`room-hint${corner ? ' is-away' : ''}`}>
+          <span className="room-hint--wide">Look around. The things in my room open up.</span>
+          <span className="room-hint--narrow">Drag to look around · tap the sparkles</span>
+        </p>
+      )}
 
       {createPortal(
         <AnimatePresence>
           {panel && (
-            <Panel key={corner} title={panel.title} kicker={panel.kicker} accent={panel.accent} onClose={close}>
+            <Panel key={corner} title={panel.title} kicker={panel.kicker} accent={panel.accent} side={live ? panelSide(corner) : 'right'} onClose={close}>
               {panel.body()}
             </Panel>
           )}
