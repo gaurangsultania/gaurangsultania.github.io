@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Navbar from '../components/Navbar'
 import CosmicLanding, { resetJourney } from '../components/cosmic/CosmicLanding'
@@ -8,24 +8,37 @@ import Blog from '../components/Blog'
 import Now from '../components/Now'
 import Contact from '../components/Contact'
 import Music from '../components/Music'
+import Room, { RoomBar } from '../components/room/Room'
+import { getView, setView } from '../components/room/session'
 import { useNotion } from '../hooks/useNotion'
 import { journey } from '../components/cosmic/journey'
 import { scrollToTarget, startSmoothScroll, stopSmoothScroll } from '../lib/smoothScroll'
 
 // The site lives behind the door. Until it is opened the page ends at the
-// landing; coming back from a case study (location.state.section) skips
-// the walk and lands on that section with the door already open.
+// landing. Behind it is the room (or, for those who prefer, a plain list).
+// Coming back from a case study (location.state.section) or arriving on a
+// corner link (?corner=music) skips the walk with the door already open.
 
 export default function Home() {
   const { projects, posts } = useNotion()
   const location = useLocation()
-  const returnTo = location.state?.section
+  const [params] = useSearchParams()
+  // read once: later navigations (opening a corner) must not re-run the landing
+  const [returnTo] = useState(() => location.state?.section ?? (params.get('corner') ? 'room' : undefined))
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [opened, setOpened] = useState(() => reduced || !!returnTo)
   const [entered, setEntered] = useState(false)
+  const [view, setViewState] = useState(getView)
 
   // set before the landing's first frame so the scene starts in the right state
   useState(() => resetJourney(reduced || !!returnTo))
+
+  const switchView = useCallback((v) => {
+    setView(v)
+    setViewState(v)
+    // land on the top of whichever world was chosen
+    requestAnimationFrame(() => scrollToTarget('#after-cosmic', { immediate: true }))
+  }, [])
 
   useEffect(() => {
     startSmoothScroll()
@@ -36,7 +49,8 @@ export default function Home() {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
     if (returnTo) {
       journey.snap = true
-      scrollToTarget(`#${returnTo}`, { immediate: true })
+      const target = document.getElementById(returnTo) ? `#${returnTo}` : '#after-cosmic'
+      scrollToTarget(target, { immediate: true })
     }
     else window.scrollTo(0, 0)
   }, [returnTo])
@@ -55,7 +69,7 @@ export default function Home() {
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Navbar />
+            {view === 'room' ? <RoomBar onListView={() => switchView('list')} /> : <Navbar />}
           </motion.div>
         )}
       </AnimatePresence>
@@ -65,6 +79,10 @@ export default function Home() {
 
         {opened && (
           <div id="after-cosmic">
+            {view === 'room' ? (
+              <Room />
+            ) : (
+              <>
             <Projects projects={projects} />
             <Blog posts={posts} />
             <Music />
@@ -76,6 +94,13 @@ export default function Home() {
                 © {new Date().getFullYear()} Gaurang Sultania
               </p>
             </footer>
+            <div className="room-back">
+              <button type="button" className="room-btn" onClick={() => switchView('room')}>
+                ← Back to the room
+              </button>
+            </div>
+              </>
+            )}
           </div>
         )}
       </main>

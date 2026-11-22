@@ -143,9 +143,9 @@ export default function CosmicLanding({ opened, onOpen, onEntered, reduced }) {
       // into the light
       .to(flashRef.current, { autoAlpha: 1, duration: 0.55, ease: 'power2.in' }, 1.9)
       .add(() => {
-        // reveal the site under the light and land on Work
+        // reveal the site under the light and land on whatever is behind the door
         flushSync(() => onOpen?.())
-        scrollToTarget('#work', { immediate: true })
+        scrollToTarget('#after-cosmic', { immediate: true })
       }, 2.5)
       .to(flashRef.current, { autoAlpha: 0, duration: 1.3, ease: 'power2.out' }, 2.65)
   }, [onOpen])

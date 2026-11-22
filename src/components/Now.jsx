@@ -24,7 +24,7 @@ const LISTENING_TO = 'Nils Frahm — All Melody'
 const THINKING_ABOUT = 'how interfaces shape the questions we think to ask'
 // ──────────────────────────────────────────────────────────────────────────────
 
-const fragments = [
+export const fragments = [
   { label: 'Working on',     content: WORKING_ON },
   { label: 'Listening to',   content: LISTENING_TO },
   { label: 'Thinking about', content: THINKING_ABOUT },
