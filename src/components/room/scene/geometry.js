@@ -102,3 +102,21 @@ export function drawMask(canvas, polys, { halo = 0 } = {}) {
   for (const p of polys) { path(p); ctx.fill() }
   ctx.globalCompositeOperation = 'source-over'
 }
+
+// a soft-edged mask (r channel) for regions such as swaying plants
+export function drawSoft(canvas, polys, feather = 8) {
+  const ctx = canvas.getContext('2d')
+  const { width: W, height: H } = canvas
+  ctx.filter = 'none'
+  ctx.fillStyle = '#000'
+  ctx.fillRect(0, 0, W, H)
+  ctx.filter = `blur(${feather}px)`
+  ctx.fillStyle = '#ff0000'
+  for (const poly of polys) {
+    ctx.beginPath()
+    poly.forEach(([x, y], i) => (i ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)))
+    ctx.closePath()
+    ctx.fill()
+  }
+  ctx.filter = 'none'
+}

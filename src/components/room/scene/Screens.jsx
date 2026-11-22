@@ -14,7 +14,7 @@ const LANES = [
 
 function Daw() {
   return (
-    <div className="scr scr--daw">
+    <div className="scr scr--opaque scr--daw">
       <div className="scr-bar"><i /><i /><i /><span>untitled beat · 85 bpm</span></div>
       <div className="scr-lanes">
         {LANES.map(([c, clips], i) => (
@@ -32,7 +32,7 @@ function Daw() {
 
 function Wireframe() {
   return (
-    <div className="scr scr--wire">
+    <div className="scr scr--opaque scr--wire">
       <div className="scr-bar scr-bar--light"><i /><i /><i /><span>roadmap.fig</span></div>
       <div className="scr-wire">
         <div className="scr-card scr-card--hero" />
@@ -60,7 +60,7 @@ const CODE = [
 function Code() {
   const lines = [...CODE, ...CODE]
   return (
-    <div className="scr scr--code">
+    <div className="scr scr--opaque scr--code">
       <div className="scr-code">
         {lines.map(([indent, w, c], i) => (
           <div key={i} className="scr-codeline" style={{ paddingLeft: `${indent * 8 + 4}%` }}>
@@ -72,4 +72,13 @@ function Code() {
   )
 }
 
-export const SCREENS = { daw: Daw, wireframe: Wireframe, code: Code }
+// light touches for screens that are already painted
+const Playhead = () => (
+  <div className="scr scr--overlay"><span className="scr-ph" /></div>
+)
+const Cursor = () => (
+  <div className="scr scr--overlay"><span className="scr-caret" /><span className="scr-pointer" /></div>
+)
+const Flicker = () => <div className="scr scr--overlay scr--flicker" />
+
+export const SCREENS = { daw: Daw, wireframe: Wireframe, code: Code, playhead: Playhead, cursor: Cursor, flicker: Flicker }

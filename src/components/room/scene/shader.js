@@ -3,7 +3,9 @@
 //   → light glows → hover rim → dust in the light → vignette + grain.
 // Painting coordinates: uv (0,0) = top-left of the image, y down.
 
-export const MAX_GLOWS = 24
+export const MAX_GLOWS = 48
+export const MAX_SWAYS = 8
+export const MAX_STEAMS = 4
 export const MAX_LAYERS = 6
 
 export const vertex = /* glsl */ `
@@ -32,6 +34,14 @@ uniform sampler2D uBase;
 uniform sampler2D uDepth;
 uniform sampler2D uMask;   // r = window glass
 uniform sampler2D uHover;  // r = hovered object, g = its blurred halo
+uniform sampler2D uSway;   // r = soft mask of regions that sway (plants, curtains)
+uniform vec4 uSwayA[${MAX_SWAYS}];   // box x0, y0, x1, y1
+uniform vec4 uSwayB[${MAX_SWAYS}];   // pivot x, pivot y, reach, amp
+uniform vec4 uSwayC[${MAX_SWAYS}];   // speed, phase, -, -
+uniform int uSwayCount;
+uniform vec4 uSteam[${MAX_STEAMS}];  // x, y, height, power
+uniform int uSteamCount;
+uniform float uOutsideMode; // 0 = draw the city live, 1 = keep the painted one and animate it
 ${layerUniforms}
 uniform vec4 uLayerA[${MAX_LAYERS}]; // kind, amp, speed, phase
 uniform vec4 uLayerB[${MAX_LAYERS}]; // pivot.x, pivot.y, reach, -
@@ -52,6 +62,7 @@ uniform float uTime;
 uniform float uHoverAmt;
 uniform float uHorizon;    // where the city meets the sky (uv.y)
 uniform float uSkyTop;     // top of the window opening (uv.y)
+uniform float uSkyTopX;    // left edge of the window opening (uv.x)
 
 float hash(float n) { return fract(sin(n) * 43758.5453123); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
@@ -156,6 +167,52 @@ vec3 outside(vec2 uv) {
   return col;
 }
 
+// stars, a shooting star and a plane, added over a painted sky
+vec3 skyFx(vec2 uv) {
+  vec3 add = vec3(0.0);
+  vec2 o = parallax(uv, 0.0) - uv;
+  vec2 p = uv + o * 1.6;
+  float t = clamp((p.y - uSkyTop) / max(uHorizon - uSkyTop, 0.01), 0.0, 1.0);
+  vec2 sg = floor(p * vec2(420.0, 236.0));
+  float st = step(0.994, hash2(sg)) * (1.0 - smoothstep(0.0, 0.55, t));
+  add += st * (0.55 + 0.45 * sin(uTime * 2.0 + hash2(sg) * 40.0)) * vec3(1.0, 0.95, 0.85) * 0.8;
+  float cyc = mod(uTime, 13.0);
+  if (cyc < 0.9) {
+    float k = cyc / 0.9;
+    vec2 a0 = vec2(uSkyTopX + hash(floor(uTime / 13.0)) * 0.08, uSkyTop + 0.03);
+    vec2 head = a0 + vec2(0.1, 0.045) * k;
+    vec2 d = (p - head) * vec2(uAspect, 1.0);
+    vec2 dir = normalize(vec2(0.1 * uAspect, 0.045));
+    float along = dot(d, -dir);
+    float across = abs(d.x * dir.y - d.y * dir.x);
+    add += step(0.0, along) * (1.0 - smoothstep(0.0, 0.05, along)) * (1.0 - smoothstep(0.0, 0.0014, across)) * (1.0 - k) * 1.4;
+  }
+  vec2 pl = vec2(uSkyTopX + fract(uTime * 0.01) * 0.3, uSkyTop + (uHorizon - uSkyTop) * 0.3);
+  float pd = length((p - pl) * vec2(uAspect, 1.0) * uRes.y);
+  add += (1.0 - smoothstep(0.0, 2.5, pd)) * step(0.5, fract(uTime * 0.9)) * vec3(1.0, 0.45, 0.45);
+  return add;
+}
+
+vec3 paintedOutside(vec3 col, vec2 uv) {
+  // the painting's own lit windows breathe, and now and then one goes dark
+  // window-yellow only: warm, bright, and clearly greener than the orange sunset glow
+  float warm = smoothstep(0.72, 0.88, col.r) * smoothstep(0.6, 0.74, col.g) * (1.0 - smoothstep(0.36, 0.52, col.b))
+             * smoothstep(0.0, 0.12, col.g - col.b - 0.18);
+  vec2 cell = floor(uv * vec2(300.0, 170.0));
+  float h = hash2(cell);
+  float tw = 0.88 + 0.18 * sin(uTime * (0.6 + h * 1.5) + h * 40.0);
+  float on = step(0.07, fract(h * 7.3 + uTime * 0.012 * (0.3 + h)));
+  col = mix(col, col * tw, warm);
+  col = mix(col, col * vec3(0.45, 0.42, 0.55), warm * (1.0 - on));
+  // the sky (not the buildings) gets drifting wisps and the night's small events
+  float lum = dot(col, vec3(0.333));
+  float sky = (1.0 - smoothstep(uHorizon - 0.02, uHorizon, uv.y)) * smoothstep(0.24, 0.38, lum) * (1.0 - warm);
+  float c = fbm(vec2(uv.x * 6.0 + uTime * 0.01, uv.y * 18.0));
+  col += vec3(1.0, 0.72, 0.82) * smoothstep(0.55, 0.82, c) * 0.13 * sky;
+  col += skyFx(uv) * sky;
+  return col;
+}
+
 void main() {
   vec2 screen = vec2(vUv.x, 1.0 - vUv.y);
   vec2 uv = uCenter + (screen - 0.5) * uExt;
@@ -164,10 +221,30 @@ void main() {
   vec2 uvP = uv;
   for (int i = 0; i < 3; i++) uvP = parallax(uv, texture2D(uDepth, uvP).r);
 
+  // plants and curtains sway in place: pixels inside soft regions drift,
+  // anchored at the pot / hook, so no cut-outs are needed
+  float sw = texture2D(uSway, uvP).r;
+  if (sw > 0.002) {
+    for (int i = 0; i < ${MAX_SWAYS}; i++) {
+      if (i >= uSwayCount) break;
+      vec4 bx = uSwayA[i];
+      if (uvP.x < bx.x || uvP.x > bx.z || uvP.y < bx.y || uvP.y > bx.w) continue;
+      vec4 pv = uSwayB[i];
+      vec4 cc = uSwayC[i];
+      float w = clamp(abs(uvP.y - pv.y) / pv.z, 0.0, 1.0);
+      w *= w;
+      float s = sin(uTime * cc.x + cc.y) + 0.35 * sin(uTime * cc.x * 2.3 + cc.y + uvP.y * 40.0);
+      uvP.x -= pv.w * s * w * sw;
+    }
+  }
+
   vec3 col = texture2D(uBase, uvP).rgb;
 
   float glass = texture2D(uMask, uvP).r;
-  if (glass > 0.01) col = mix(col, outside(uvP), glass);
+  if (glass > 0.01) {
+    if (uOutsideMode < 0.5) col = mix(col, outside(uvP), glass);
+    else col = mix(col, paintedOutside(col, uvP), glass);
+  }
 
   ${layerComposite}
 
@@ -185,6 +262,25 @@ void main() {
     else if (gb.w > 1.5) k = 0.55 + 0.45 * sin(uTime * 1.6 + float(i) * 1.9);
     col += gb.rgb * g.w * f * k;
     lit += g.w * f;
+  }
+
+  // steam curling up from a cup
+  for (int i = 0; i < ${MAX_STEAMS}; i++) {
+    if (i >= uSteamCount) break;
+    vec4 st = uSteam[i];
+    vec2 d = (uvP - st.xy) * vec2(uAspect, 1.0);
+    float hgt = st.z;
+    float y = -d.y / hgt;
+    if (y > 0.0 && y < 1.0 && abs(d.x) < hgt * 0.6) {
+      for (int k = 0; k < 2; k++) {
+        float fk = float(k);
+        float off = sin(y * 6.0 - uTime * 1.6 + fk * 2.1) * 0.12 * hgt * y + (fk - 0.5) * 0.07 * hgt;
+        float wdt = hgt * (0.035 + 0.06 * y);
+        float ln = exp(-pow((d.x - off) / wdt, 2.0));
+        float flow = smoothstep(0.3, 0.75, noise(vec2(fk * 7.0, y * 4.0 - uTime * 1.2)));
+        col += vec3(1.0, 0.97, 0.95) * ln * flow * (1.0 - y) * smoothstep(0.0, 0.15, y) * st.w;
+      }
+    }
   }
 
   // hovered object: lift it a touch and give it a soft rim of light

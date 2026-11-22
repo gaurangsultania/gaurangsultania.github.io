@@ -4,8 +4,26 @@ The room behind the door is **one painting brought to life in code**. You make
 the painting (with AI tools); the site adds the depth, the moving sky, the
 light, the live screens and the clickable objects.
 
-Right now the site uses a grey-box placeholder (`public/room/greybox/`). Swap
-in your art by following the steps below.
+## Where it stands
+
+Your first painting is live in `public/room/art/room.webp` and traced in
+`src/components/room/scene/scene.json`. What would make it better, in order:
+
+1. **An upscaled copy (3840 px wide or more).** The current one is 1672 px,
+   so it looks soft on big or retina screens. Any AI upscaler works; keep the
+   exact same framing, then replace `room.webp` with it and set `size` in
+   `scene.json` to the new pixel size. Every coordinate scales by the same factor,
+   so either send it to me or re-trace in the editor.
+2. **A real depth map** (section 3). The current `depth.webp` is a rough
+   hand-made one, so the parallax is subtle by design.
+3. **Optional: you in the room.** A version with you at the music desk (back
+   to the viewer), with your head and body cut out as `char-head.png` /
+   `char-body.png` (section 2), brings back the lo-fi character nodding along.
+
+Plants and curtains already sway, the window's sky and city are animated, the
+tea steams and the screens have small live touches, all without cut-outs.
+
+The sections below are the full guide for a new or replacement painting.
 
 ---
 

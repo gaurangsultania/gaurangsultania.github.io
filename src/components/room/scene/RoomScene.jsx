@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { gsap } from 'gsap'
 import { scene } from './config'
-import { vertex, fragment, MAX_GLOWS, MAX_LAYERS } from './shader'
+import { vertex, fragment, MAX_GLOWS, MAX_LAYERS, MAX_SWAYS, MAX_STEAMS } from './shader'
 import {
   clamp, extent, clampCenter, uvToScreen, screenToUv, parallaxOffset,
-  pointInPoly, bounds, quadToMatrix3d, drawMask,
+  pointInPoly, bounds, quadToMatrix3d, drawMask, drawSoft,
 } from './geometry'
 import { SCREENS, SCREEN_W, SCREEN_H } from './Screens'
 
@@ -129,6 +129,23 @@ export default function RoomScene({ corner, running, onOpen, onFail }) {
     const hoverTex = new THREE.CanvasTexture(hoverCanvas)
     hoverTex.flipY = false
 
+    const swayCanvas = document.createElement('canvas')
+    swayCanvas.width = MASK_W / 2
+    swayCanvas.height = Math.round(MASK_W / 2 / scene.aspect)
+    drawSoft(swayCanvas, scene.sways.map((r) => r.poly), 6)
+    const swayTex = new THREE.CanvasTexture(swayCanvas)
+    swayTex.flipY = false
+    const swayA = Array.from({ length: MAX_SWAYS }, () => new THREE.Vector4())
+    const swayB = Array.from({ length: MAX_SWAYS }, () => new THREE.Vector4())
+    const swayC = Array.from({ length: MAX_SWAYS }, () => new THREE.Vector4())
+    scene.sways.slice(0, MAX_SWAYS).forEach((r, i) => {
+      swayA[i].set(...r.box)
+      swayB[i].set(r.pivot[0], r.pivot[1], r.reach, r.amp)
+      swayC[i].set(r.speed ?? 0.6, r.phase ?? 0, 0, 0)
+    })
+    const steam = Array.from({ length: MAX_STEAMS }, () => new THREE.Vector4())
+    scene.steams.slice(0, MAX_STEAMS).forEach((st, i) => steam[i].set(st.at[0], st.at[1], st.height, st.power ?? 0.35))
+
     const glowA = Array.from({ length: MAX_GLOWS }, () => new THREE.Vector4())
     const glowB = Array.from({ length: MAX_GLOWS }, () => new THREE.Vector4())
     scene.glows.slice(0, MAX_GLOWS).forEach((g, i) => {
@@ -166,6 +183,15 @@ export default function RoomScene({ corner, running, onOpen, onFail }) {
       uHoverAmt: { value: 0 },
       uHorizon: { value: scene.horizon },
       uSkyTop: { value: scene.skyTop },
+      uSkyTopX: { value: scene.skyLeft },
+      uOutsideMode: { value: scene.outsideMode },
+      uSway: { value: swayTex },
+      uSwayA: { value: swayA },
+      uSwayB: { value: swayB },
+      uSwayC: { value: swayC },
+      uSwayCount: { value: Math.min(scene.sways.length, MAX_SWAYS) },
+      uSteam: { value: steam },
+      uSteamCount: { value: Math.min(scene.steams.length, MAX_STEAMS) },
     }
     for (let i = 0; i < MAX_LAYERS; i++) uniforms[`uLayer${i}`] = { value: empty }
 
@@ -274,6 +300,7 @@ export default function RoomScene({ corner, running, onOpen, onFail }) {
       ro.disconnect()
       textures.forEach((t) => t.dispose())
       maskTex.dispose()
+      swayTex.dispose()
       hoverTex.dispose()
       empty.dispose()
       material.dispose()
