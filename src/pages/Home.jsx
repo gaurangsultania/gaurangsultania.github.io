@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Glass } from '../components/glass/LiquidGlass'
 import Navbar from '../components/Navbar'
 import CosmicLanding, { resetJourney } from '../components/cosmic/CosmicLanding'
 import Projects from '../components/Projects'
@@ -103,9 +104,9 @@ export default function Home() {
               </p>
             </footer>
             <div className="room-back">
-              <button type="button" className="room-btn" onClick={() => switchView('room')}>
+              <Glass size="sm" className="room-glass" onClick={() => switchView('room')}>
                 ← Back to the room
-              </button>
+              </Glass>
             </div>
               </>
             )}

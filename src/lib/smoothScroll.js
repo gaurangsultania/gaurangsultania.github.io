@@ -6,6 +6,7 @@ import { gsap } from 'gsap'
 
 let lenis = null
 let tick = null
+let locks = 0
 
 export function startSmoothScroll() {
   if (lenis) return lenis
@@ -14,6 +15,7 @@ export function startSmoothScroll() {
   tick = (time) => lenis.raf(time * 1000)
   gsap.ticker.add(tick)
   gsap.ticker.lagSmoothing(0)
+  if (locks) lenis.stop() // a panel was already open when the page loaded
   return lenis
 }
 
@@ -41,7 +43,9 @@ export function scrollToTarget(target, { immediate = false, offset = 0 } = {}) {
   window.scrollTo({ top: y, behavior: immediate ? 'instant' : 'smooth' })
 }
 
+// Counted: a panel that opens while another is leaving keeps its own lock.
 export function lockScroll(locked) {
-  if (lenis) locked ? lenis.stop() : lenis.start()
-  document.documentElement.style.overflow = locked ? 'hidden' : ''
+  locks = Math.max(0, locks + (locked ? 1 : -1))
+  if (lenis) locks ? lenis.stop() : lenis.start()
+  document.documentElement.style.overflow = locks ? 'hidden' : ''
 }

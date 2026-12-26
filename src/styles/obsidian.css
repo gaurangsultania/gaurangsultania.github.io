@@ -1,0 +1,19 @@
+/* ─── Obsidian ─────────────────────────────────────────────────────────────────
+   The one dark surface shared by the room's panels and the case studies.
+   The slate comes from the painting's deepest shadows; the light on it comes
+   from whichever corner of the room you are in (--ob-light, set inline from
+   LIGHTS in lib/projects.js). */
+
+:root {
+  --ob-bg: #121017;
+  --ob-raised: #1a1721;
+  --ob-line: rgba(232, 222, 244, 0.12);
+  --ob-line-strong: rgba(232, 222, 244, 0.22);
+  --ob-title: #ece7e0;
+  --ob-text: #bdb5bf;
+  --ob-mute: #978e9c;
+  --ob-light: #a78bf0;
+  --ob-serif: 'Instrument Serif', Georgia, serif;
+  --ob-mono: 'IBM Plex Mono', monospace;
+  --ob-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

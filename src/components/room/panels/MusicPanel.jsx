@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import music from '../../../data/music.json'
+import { Glass } from '../../glass/LiquidGlass'
 import { ambient } from '../../cosmic/audio'
 
 export default function MusicPanel() {
@@ -18,7 +19,7 @@ export default function MusicPanel() {
   const links = music.links.filter((l) => l.url)
 
   return (
-    <div>
+    <>
       <p className="room-panel__lead">{music.tagline}</p>
       {music.embed && (
         <div className="room-frame">
@@ -34,12 +35,12 @@ export default function MusicPanel() {
       {links.length > 0 && (
         <div className="room-links">
           {links.map((l) => (
-            <a key={l.label} className="room-btn" href={l.url} target="_blank" rel="noopener noreferrer">
+            <Glass key={l.label} as="a" href={l.url} target="_blank" rel="noopener noreferrer">
               {l.label} ↗
-            </a>
+            </Glass>
           ))}
         </div>
       )}
-    </div>
+    </>
   )
 }

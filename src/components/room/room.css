@@ -1,15 +1,12 @@
 /* ─── The room: a painted lo-fi space you stand in ──────────────────────────── */
 
 .room-section {
-  --ink: #4a2c2a;
   position: relative;
   height: 100vh;
   height: 100svh;
   min-height: 520px;
   overflow: hidden;
-  background: #0f1024;
-  font-family: 'Nunito', system-ui, sans-serif;
-  color: #f4ecff;
+  background: var(--ob-bg);
 }
 
 .room-stage2 {
@@ -43,7 +40,7 @@
 }
 .room-stage2.is-ready .room-screen { opacity: 1; }
 
-.scr { width: 100%; height: 100%; overflow: hidden; font: 600 14px/1 'Nunito', sans-serif; position: relative; }
+.scr { width: 100%; height: 100%; overflow: hidden; font: 500 14px/1 var(--ob-mono); position: relative; }
 .scr--opaque::after {
   /* a soft screen sheen + scanlines so it sits inside the painting */
   content: '';
@@ -133,7 +130,7 @@
   margin: 0;
   background: none;
   border: 0;
-  color: #fff8ee;
+  color: var(--ob-title);
   cursor: pointer;
   pointer-events: auto;
   will-change: transform;
@@ -142,7 +139,7 @@
 }
 .room-stage2.is-ready .room-tag { opacity: 1; }
 .room-tag:focus-visible { outline: none; }
-.room-tag:focus-visible .room-tag__label { outline: 2px solid #ffe6bd; outline-offset: 3px; }
+.room-tag:focus-visible .room-tag__label { outline: 2px solid var(--ob-title); outline-offset: 3px; }
 .room-tag__spark {
   position: relative;
   width: 12px;
@@ -163,35 +160,36 @@
 .room-tag__label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 7px 12px 8px;
+  gap: 5px;
+  padding: 9px 14px 10px;
   margin-top: -6px;
-  font: 600 16px/1 'Fredoka', sans-serif;
-  letter-spacing: 0.01em;
+  font: 500 14px/1 var(--ob-mono);
   text-align: left;
   white-space: nowrap;
-  background: rgba(20, 18, 40, 0.55);
-  border: 1px solid rgba(255, 236, 210, 0.35);
-  border-radius: 12px;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(18, 16, 23, 0.78);
+  border: 1px solid var(--ob-line-strong);
+  border-radius: 10px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   opacity: 0;
   transform: translateX(-6px);
-  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 0.25s ease, transform 0.35s var(--ob-ease);
 }
-.room-tag__label em { font: 600 12px/1.1 'Nunito', sans-serif; font-style: normal; opacity: 0.75; }
+.room-tag__label em { font: 400 12px/1.1 var(--ob-mono); color: var(--ob-text); }
 .room-tag.is-hot .room-tag__label,
 .room-tag:focus-visible .room-tag__label { opacity: 1; transform: none; }
 .room-tag.is-hot .room-tag__spark { animation-duration: 1s; }
+/* objects by the right wall name themselves leftwards, or the edge cuts the label */
+.room-stage2:not(.is-touch) .room-tag--flip .room-tag__label { position: absolute; right: 20px; }
 /* phones can't hover: names always show, smaller */
 .room-stage2.is-touch .room-tag__label {
   position: absolute;
   left: 0;
   top: 12px;
-  opacity: 0.92;
+  opacity: 1;
   transform: translateX(-50%);
-  font-size: 14px;
-  padding: 6px 10px 7px;
+  font-size: 12px;
+  padding: 7px 10px 8px;
 }
 .room-stage2.is-touch .room-tag__label em { display: none; }
 
@@ -201,26 +199,38 @@
   right: 0;
   bottom: 16px;
   text-align: center;
-  font: 600 14px/1 'Fredoka', sans-serif;
-  color: rgba(244, 236, 255, 0.7);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  font: 400 12px/1 var(--ob-mono);
+  color: var(--ob-title);
   pointer-events: none;
   transition: opacity 0.4s ease;
 }
+.room-hint span {
+  display: inline-block;
+  padding: 9px 14px 10px;
+  background: rgba(18, 16, 23, 0.78);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
 .room-hint.is-away { opacity: 0; }
-.room-hint--narrow { display: none; }
+.room-hint .room-hint--narrow { display: none; }
 @media (hover: none) {
   .room-hint { bottom: 76px; }
-  .room-hint--wide { display: none; }
-  .room-hint--narrow { display: inline; }
+  .room-hint .room-hint--wide { display: none; }
+  .room-hint .room-hint--narrow { display: inline-block; }
 }
 
 /* ─── Without WebGL (and the editor's canvas) ──────────────────────────────── */
 
 .room-static { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* as wide as the painting at this height, so what a narrow window cuts off can be swiped to */
+.room-static-pan { position: absolute; inset: 0; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.room-static-pan::-webkit-scrollbar { display: none; }
+.room-static-pan .room-static { position: static; width: auto; min-width: 100%; }
 .room-static__spot { cursor: pointer; outline: none; }
 .room-static__spot polygon { fill: transparent; stroke: transparent; stroke-width: 3; transition: fill 0.2s, stroke 0.2s; }
-.room-static__spot text { font: 600 22px 'Fredoka', sans-serif; fill: #fff8ee; paint-order: stroke; stroke: rgba(20, 18, 40, 0.7); stroke-width: 6px; }
+.room-static__spot rect { fill: rgba(18, 16, 23, 0.78); stroke: var(--ob-line-strong); }
+.room-static__spot text { font: 500 20px var(--ob-mono); fill: var(--ob-title); }
 .room-static__spot.is-hot polygon { fill: rgba(255, 240, 210, 0.14); stroke: rgba(255, 240, 210, 0.7); }
 
 .scene-editor { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 300px; background: #0b0b18; }
@@ -234,19 +244,19 @@
 .ed-glow.is-sel { opacity: 1; stroke-width: 3; }
 .ed-handle { fill: #fff; stroke: #111; stroke-width: 2; cursor: grab; vector-effect: non-scaling-stroke; }
 .ed-tag { fill: #ffd36b; stroke: #111; stroke-width: 2; cursor: grab; vector-effect: non-scaling-stroke; }
-.ed-label { font: 600 20px 'Fredoka', sans-serif; fill: #ffd36b; text-anchor: middle; paint-order: stroke; stroke: #111; stroke-width: 4px; pointer-events: none; }
-.ed-panel { overflow-y: auto; padding: 76px 16px 90px; background: #15152a; color: #e8e4ff; font: 13px/1.45 'Nunito', sans-serif; }
-.ed-panel h3 { font: 600 18px 'Fredoka', sans-serif; margin-bottom: 6px; }
+.ed-label { font: 500 20px var(--ob-mono); fill: #ffd36b; text-anchor: middle; paint-order: stroke; stroke: #111; stroke-width: 4px; pointer-events: none; }
+.ed-panel { overflow-y: auto; padding: 76px 16px 90px; background: #15152a; color: #e8e4ff; font: 13px/1.45 var(--ob-mono); }
+.ed-panel h3 { font: 500 16px var(--ob-mono); margin-bottom: 6px; }
 .ed-panel p { margin-bottom: 10px; color: #b9b3d9; }
 .ed-group { margin-bottom: 10px; }
 .ed-group__title { font-weight: 700; color: #fff !important; margin-bottom: 4px !important; }
 .ed-group button, .ed-copy {
   display: inline-block; margin: 0 4px 4px 0; padding: 3px 8px; border-radius: 6px;
-  border: 1px solid #3a3960; background: #1f1f3a; color: #e8e4ff; font: 12px 'Nunito', sans-serif; cursor: pointer;
+  border: 1px solid #3a3960; background: #1f1f3a; color: #e8e4ff; font: 12px var(--ob-mono); cursor: pointer;
 }
 .ed-group button.is-sel { background: #ffd36b; color: #111; border-color: #ffd36b; }
 .ed-copy { display: block; width: 100%; padding: 8px; margin-top: 8px; background: #ffd36b; color: #111; font-weight: 700; }
-.ed-panel textarea { width: 100%; height: 180px; margin-top: 8px; background: #0b0b18; color: #9cff9c; border: 1px solid #3a3960; font: 11px monospace; }
+.ed-panel textarea { width: 100%; height: 180px; margin-top: 8px; background: #0b0b18; color: #9cff9c; border: 1px solid #3a3960; font: 11px var(--ob-mono); }
 
 @media (prefers-reduced-motion: reduce) {
   .room-tag__spark, .scr-playhead, .scr-code, .scr-cursor, .scr-ph, .scr-caret, .scr-pointer, .scr--flicker { animation: none !important; }
@@ -271,257 +281,187 @@
 .room-bar__right { display: flex; gap: 8px; }
 @media (max-width: 520px) {
   .room-bar { padding: 12px; }
-  .room-bar__name, .room-bar__wide { display: none; }
+  .room-bar__wide { display: none; }
 }
 
-.room-btn {
-  --ink: #4a2c2a;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 16px;
-  font: 600 15px/1.1 'Fredoka', sans-serif;
-  color: var(--ink);
-  background: #fffaf2;
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 0 3px 0 var(--ink);
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-}
-.room-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); background: #fff; }
-.room-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-.room-btn:focus-visible { outline: 3px solid #7fa7c9; outline-offset: 2px; }
-.room-btn--ghost { background: rgba(255, 250, 242, 0.75); }
-.room-btn--round { width: 40px; height: 40px; padding: 0; flex-shrink: 0; }
+/* glass that lies right on the painting is tinted dark, or its text would
+   drown in the lamps and the rug. The sound toggle lives outside the room, so
+   it is found by its pressed state while the room fills the screen. */
+.lg.room-glass,
+html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
 
-/* list view's way back */
+/* list view's way back; the list scrolls right under it, so it is nearly solid */
 .room-back {
   position: fixed;
   left: 20px;
   bottom: 20px;
   z-index: 50;
 }
+.room-back .lg.room-glass { background: rgba(18, 16, 23, 0.88); }
 
-/* ─── Panels ───────────────────────────────────────────────────────────────── */
+/* ─── Panels: a slate lit by its own corner of the room ─────────────────────── */
 
 .room-panel-layer {
-  --ink: #4a2c2a;
   position: fixed;
   inset: 0;
   z-index: 80;
   display: flex;
   justify-content: flex-end;
-  align-items: stretch;
-  padding: 18px;
-  font-family: 'Nunito', system-ui, sans-serif;
-  color: var(--ink);
+  /* just under the top bar's own margin, so the slate covers its buttons fully */
+  padding: 14px;
+  font-family: var(--ob-mono);
+  color: var(--ob-text);
 }
+.room-panel-layer--left { justify-content: flex-start; }
 .room-panel-backdrop {
   position: absolute;
   inset: 0;
   /* the room stays visible (and alive) beside the panel */
-  background: linear-gradient(90deg, rgba(12, 10, 30, 0) 35%, rgba(12, 10, 30, 0.5));
+  background: linear-gradient(90deg, rgba(18, 16, 23, 0) 35%, rgba(18, 16, 23, 0.5));
 }
-.room-panel-layer--left { justify-content: flex-start; }
 .room-panel-layer--left .room-panel-backdrop {
-  background: linear-gradient(270deg, rgba(12, 10, 30, 0) 35%, rgba(12, 10, 30, 0.5));
-}
-@media (max-width: 640px) {
-  .room-panel-backdrop,
-  .room-panel-layer--left .room-panel-backdrop { background: rgba(12, 10, 30, 0.35); }
+  background: linear-gradient(270deg, rgba(18, 16, 23, 0) 35%, rgba(18, 16, 23, 0.5));
 }
 .room-panel {
+  --pad: 32px;
   position: relative;
   display: flex;
   flex-direction: column;
   width: min(560px, 100%);
-  max-height: 100%;
-  background: #fff8ee;
-  border: 3px solid var(--ink);
-  border-radius: 28px;
-  box-shadow: 0 8px 0 var(--ink), 0 30px 60px rgba(74, 44, 42, 0.25);
+  /* --ob-bg with a trace of the painting coming through */
+  background: rgba(18, 16, 23, 0.94);
+  border: 1px solid var(--ob-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
   overflow: hidden;
   outline: none;
+}
+/* the light: a bright line on the top edge, and its glow falling down the slate */
+.room-panel::before,
+.room-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.room-panel::before {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ob-light) 50%, transparent);
+  opacity: 0.9;
+}
+.room-panel::after {
+  height: 240px;
+  background: radial-gradient(ellipse 75% 100% at 50% 0, var(--ob-light), transparent);
+  opacity: 0.19;
 }
 .room-panel__head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  padding: 22px 22px 18px 26px;
-  background: var(--accent);
-  border-bottom: 3px solid var(--ink);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.8px);
-  background-size: 14px 14px;
+  margin: 0 var(--pad);
+  padding: 30px 0 24px;
+  border-bottom: 1px solid var(--ob-line);
 }
-.room-panel__kicker {
-  font: 600 12px/1 'Fredoka', sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.75;
-  margin-bottom: 6px;
-}
-.room-panel__title { font: 600 36px/1 'Fredoka', sans-serif; }
+.room-panel__kicker { font-size: 12px; line-height: 1; color: var(--ob-light); margin-bottom: 12px; }
+.room-panel__title { font: 400 46px/1 var(--ob-serif); color: var(--ob-title); }
+.room-panel .room-close { flex-shrink: 0; width: 44px; height: 44px; padding: 0; margin-top: -4px; }
 .room-panel__body {
-  padding: 20px 26px 30px;
+  position: relative;
+  padding: 26px var(--pad) 40px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.room-panel__lead { font-size: 16px; line-height: 1.55; color: #6b4a40; margin: 2px 0 18px; }
-.room-panel__sub { font: 600 21px/1.2 'Fredoka', sans-serif; margin: 28px 0 12px; }
+.room-panel__lead { font-size: 14px; line-height: 1.65; text-wrap: pretty; }
+.room-panel__line { font: 400 34px/1.18 var(--ob-serif); color: var(--ob-title); text-wrap: balance; }
+.room-panel__part { margin-top: 40px; }
+.room-panel__sub { font: 400 26px/1.1 var(--ob-serif); color: var(--ob-title); margin-bottom: 6px; }
+
+/* a short panel ends with its content and leaves the room in view; the work
+   panel stays tall, so its height doesn't jump between tabs */
+@media (min-width: 641px) {
+  .room-panel:not(:has(.room-tabs)) { align-self: flex-start; max-height: 100%; }
+}
 
 @media (max-width: 640px) {
   .room-panel-layer { padding: 0; align-items: flex-end; }
+  .room-panel-backdrop,
+  .room-panel-layer--left .room-panel-backdrop { background: rgba(18, 16, 23, 0.35); }
   .room-panel {
+    --pad: 20px;
     width: 100%;
-    max-height: 92svh;
-    border-radius: 24px 24px 0 0;
-    border-bottom: 0;
-    box-shadow: 0 -10px 40px rgba(74, 44, 42, 0.25);
+    max-height: 90svh;
+    border-width: 1px 0 0;
+    border-radius: 14px 14px 0 0;
   }
-  .room-panel__title { font-size: 30px; }
-  .room-panel__body { padding: 18px 18px 32px; }
+  .room-panel__head { padding: 24px 0 18px; }
+  .room-panel__title { font-size: 38px; }
+  .room-panel__line { font-size: 30px; }
+  .room-panel__body { padding-top: 20px; padding-bottom: 36px; }
 }
 
-.room-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.room-tab {
-  padding: 7px 14px;
-  font: 600 14px/1 'Fredoka', sans-serif;
-  color: var(--ink);
-  background: #fff;
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: transform 0.15s ease;
+.lg.room-tabs { width: fit-content; max-width: 100%; margin-bottom: 20px; }
+@media (max-width: 360px) {
+  .room-tabs .lg-item { padding: 0.5rem 0.8rem; }
 }
-.room-tab:hover { transform: translateY(-1px); }
-.room-tab.is-active { background: var(--ink); color: #fff8ee; }
-.room-tab:focus-visible { outline: 3px solid #7fa7c9; outline-offset: 2px; }
 
-.room-cards { display: grid; gap: 14px; }
-.room-card {
-  display: block;
-  padding: 16px 18px 14px;
-  background: #fff;
-  border: 2.5px solid var(--ink);
-  border-radius: 18px;
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+/* one plain list for projects, books and posts: hairlines, no boxes */
+.room-list { list-style: none; margin: 0; padding: 0; }
+.room-panel__lead + .room-list { margin-top: 24px; border-top: 1px solid var(--ob-line); }
+.room-list > li + li { border-top: 1px solid var(--ob-line); }
+.room-row { display: block; padding: 20px 0 22px; color: inherit; text-decoration: none; }
+.room-row__top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.room-row__name { font: 400 23px/1.2 var(--ob-serif); color: var(--ob-title); }
+.room-row__text { font-size: 14px; line-height: 1.55; margin-top: 6px; }
+.room-row__meta { font-size: 12px; line-height: 1.4; color: var(--ob-mute); margin-top: 10px; }
+.room-row__arrow { font-size: 15px; line-height: 1; color: var(--ob-mute); }
+
+/* books start the panel with no lead above them, so the first needs no gap */
+.room-list:first-child > .room-row:first-child { padding-top: 0; }
+
+/* the light under a row runs to the edges of the slate; the hairlines don't */
+.room-row--link {
+  margin: 0 calc(var(--pad) * -1);
+  padding-left: var(--pad);
+  padding-right: var(--pad);
+  transition: background 0.25s ease, color 0.25s ease;
 }
-.room-card--link:hover { transform: translateY(-3px) rotate(-0.4deg); box-shadow: 0 7px 0 var(--ink); }
-.room-card--link:focus-visible { outline: 3px solid #7fa7c9; outline-offset: 3px; }
-.room-card__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.room-card__title { font: 600 19px/1.25 'Fredoka', sans-serif; }
-.room-card__arrow { font: 600 20px/1 'Fredoka', sans-serif; transition: transform 0.2s ease; }
-.room-card--link:hover .room-card__arrow { transform: translateX(4px); }
-.room-card__text { font-size: 14.5px; line-height: 1.5; color: #6b4a40; margin-top: 4px; }
-.room-card__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.room-chip {
-  padding: 3px 10px;
-  font: 600 12px/1.3 'Fredoka', sans-serif;
-  background: #fdeccf;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-}
-.room-chip--alt { background: #e3eefa; }
+.room-row--link .room-row__name { transition: color 0.25s ease; }
+.room-row--link .room-row__arrow { transition: transform 0.35s var(--ob-ease), color 0.25s ease; }
+.room-row--link:hover,
+.room-row--link:focus-visible { background: rgba(232, 222, 244, 0.04); color: var(--ob-title); }
+.room-row--link:hover .room-row__name,
+.room-row--link:focus-visible .room-row__name { color: #fff; }
+.room-row--link:hover .room-row__arrow,
+.room-row--link:focus-visible .room-row__arrow { transform: translateX(5px); color: var(--ob-light); }
+.room-row--link:focus-visible { outline: 2px solid var(--ob-light); outline-offset: -4px; border-radius: 8px; }
 
 .room-frame {
   overflow: hidden;
-  background: #fff;
-  border: 2.5px solid var(--ink);
-  border-radius: 18px;
-  box-shadow: 0 4px 0 var(--ink);
+  margin-top: 20px;
+  background: var(--ob-raised);
+  border: 1px solid var(--ob-line-strong);
+  border-radius: 10px;
 }
 .room-frame iframe { display: block; width: 100%; height: 166px; border: 0; }
-.room-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.room-links--stack { flex-direction: column; align-items: flex-start; }
+.room-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-.room-shelf {
-  display: flex;
-  align-items: flex-end;
-  gap: 5px;
-  height: 120px;
-  padding: 0 12px;
-  margin-bottom: 18px;
-  border-bottom: 10px solid #c98a55;
-  border-radius: 0 0 6px 6px;
-}
-.room-shelf__spine {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 2.5px solid var(--ink);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-}
-.room-shelf__spine span {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  max-height: 90%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 600 11px 'Fredoka', sans-serif;
+.room-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 14px; }
+.room-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+.room-photos figcaption { margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--ob-mute); }
+
+.room-now > div { display: grid; grid-template-columns: 130px 1fr; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--ob-line); }
+.room-now > div:last-child { border-bottom: 0; }
+.room-now dt { font-size: 12px; line-height: 1.75; color: var(--ob-mute); }
+.room-now dd { font-size: 14px; line-height: 1.5; }
+@media (max-width: 640px) {
+  .room-now > div { grid-template-columns: 1fr; }
 }
 
-.room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.room-list__item { padding: 10px 14px; background: #fff; border: 2px solid var(--ink); border-radius: 14px; }
-.room-list__title { font: 600 16px/1.3 'Fredoka', sans-serif; }
-.room-list__meta { font-size: 13px; color: #8a6a5e; }
-.room-list__note { font-size: 14px; line-height: 1.5; margin-top: 4px; }
-
-.room-polaroids { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; padding: 6px; }
-.room-polaroid {
-  margin: 0;
-  padding: 10px 10px 8px;
-  background: #fff;
-  border: 2.5px solid var(--ink);
-  border-radius: 6px;
-  box-shadow: 0 4px 0 var(--ink);
-  transform: rotate(var(--tilt));
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+@media (prefers-reduced-motion: reduce) {
+  .room-row--link .room-row__arrow { transition: none; }
 }
-.room-polaroid:hover { transform: rotate(0deg) scale(1.03); }
-.room-polaroid img,
-.room-polaroid__ph {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border: 2px solid var(--ink);
-  border-radius: 3px;
-}
-.room-polaroid figcaption { margin-top: 6px; text-align: center; font: 500 14px 'Fredoka', sans-serif; }
-
-.room-sticky {
-  margin: 26px 6px 4px;
-  padding: 14px 16px 16px;
-  background: #fff3a8;
-  border: 2.5px solid var(--ink);
-  border-radius: 4px;
-  box-shadow: 0 4px 0 var(--ink);
-  transform: rotate(-1.2deg);
-}
-.room-sticky__title { font: 600 18px 'Fredoka', sans-serif; margin-bottom: 6px; }
-.room-sticky__row { font-size: 14.5px; line-height: 1.5; }
-
-/* the galaxy's sound switch, dressed for the room */
-html.in-room .lg {
-  color: #4a2c2a;
-  background: #fffaf2;
-  border: 2.5px solid #4a2c2a;
-  box-shadow: 0 3px 0 #4a2c2a;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-html.in-room .lg::before,
-html.in-room .lg::after { display: none; }
-html.in-room .sound-bars > span { background: #4a2c2a; }

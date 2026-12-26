@@ -10,6 +10,8 @@ import MusicPanel from './panels/MusicPanel'
 import ReadingPanel from './panels/ReadingPanel'
 import PhotosPanel from './panels/PhotosPanel'
 import ContactPanel from './panels/ContactPanel'
+import { Glass } from '../glass/LiquidGlass'
+import { LIGHTS } from '../../lib/projects'
 import { scrollToTarget } from '../../lib/smoothScroll'
 import './room.css'
 
@@ -18,19 +20,14 @@ import './room.css'
 // linkable and the browser's Back button closes it. ?edit=1 opens the
 // scene editor for tracing hotspots on a new painting.
 
-const C = {
-  mustard: '#f2c14e', blue: '#7fa7c9', peach: '#f6b98f', berry: '#d96c8a',
-  sage: '#9cc08a', lavender: '#b8a5da', terracotta: '#e07a5f',
-}
-
 const PANELS = {
-  product: { title: 'Product', kicker: 'the desk', accent: C.mustard, body: () => <WorkPanel initial="product" /> },
-  tech: { title: 'Technology', kicker: 'the workbench', accent: C.blue, body: () => <WorkPanel initial="tech" /> },
-  work: { title: 'Work', kicker: 'everything I have made', accent: C.peach, body: () => <WorkPanel initial="work" /> },
-  music: { title: 'Music', kicker: 'the studio corner', accent: C.berry, body: () => <MusicPanel /> },
-  reading: { title: 'Reading', kicker: 'the nook', accent: C.sage, body: () => <ReadingPanel /> },
-  photos: { title: 'Photos', kicker: 'the pinboard', accent: C.lavender, body: () => <PhotosPanel /> },
-  contact: { title: 'Say hello', kicker: 'the mailbox', accent: C.terracotta, body: () => <ContactPanel /> },
+  product: { title: 'Product', kicker: 'the desk', Body: WorkPanel },
+  tech: { title: 'Technology', kicker: 'the workbench', Body: WorkPanel },
+  work: { title: 'Work', kicker: 'everything I have made', Body: WorkPanel },
+  music: { title: 'Music', kicker: 'the studio corner', Body: MusicPanel },
+  reading: { title: 'Reading', kicker: 'the nook', Body: ReadingPanel },
+  photos: { title: 'Photos', kicker: 'the pinboard', Body: PhotosPanel },
+  contact: { title: 'Say hello', kicker: 'the mailbox', Body: ContactPanel },
 }
 
 export function useCorner() {
@@ -43,16 +40,21 @@ export function useCorner() {
     (id) => setParams({ corner: id }, { state: { fromRoom: true }, preventScrollReset: true }),
     [setParams]
   )
+  // from one corner to another with the panel still open: Back still closes it
+  const swap = useCallback(
+    (id) => setParams({ corner: id }, { state: location.state, replace: true, preventScrollReset: true }),
+    [location.state, setParams]
+  )
   const close = useCallback(() => {
     if (location.state?.fromRoom) navigate(-1)
     else setParams({}, { replace: true, preventScrollReset: true })
   }, [location.state, navigate, setParams])
 
-  return { corner, open, close }
+  return { corner, open, swap, close }
 }
 
 export default function Room() {
-  const { corner, open, close } = useCorner()
+  const { corner, open, swap, close } = useCorner()
   const [params] = useSearchParams()
   const editing = import.meta.env.DEV && params.get('edit') === '1'
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -67,7 +69,7 @@ export default function Room() {
     const io = new IntersectionObserver(
       ([e]) => {
         setInView(e.isIntersecting)
-        // lets shared chrome (the sound toggle) switch to the room's style
+        // lets the sound toggle darken its glass while it sits on the painting
         document.documentElement.classList.toggle('in-room', e.intersectionRatio > 0.5)
         // and lets the galaxy rest while the room fills the screen
         const c = e.intersectionRatio > 0.97
@@ -105,15 +107,24 @@ export default function Room() {
       {!editing && (
         <p className={`room-hint${corner ? ' is-away' : ''}`}>
           <span className="room-hint--wide">Look around. The things in my room open up.</span>
-          <span className="room-hint--narrow">Drag to look around · tap the sparkles</span>
+          <span className="room-hint--narrow">
+            {live ? 'Drag to look around · tap the sparkles' : 'Swipe to look around · tap a name'}
+          </span>
         </p>
       )}
 
       {createPortal(
         <AnimatePresence>
           {panel && (
-            <Panel key={corner} title={panel.title} kicker={panel.kicker} accent={panel.accent} side={live ? panelSide(corner) : 'right'} onClose={close}>
-              {panel.body()}
+            <Panel
+              key={panel.Body === WorkPanel ? 'work' : corner}
+              title={panel.title}
+              kicker={panel.kicker}
+              light={LIGHTS[corner]}
+              side={live ? panelSide(corner) : 'right'}
+              onClose={close}
+            >
+              <panel.Body corner={corner} onCorner={swap} />
             </Panel>
           )}
         </AnimatePresence>,
@@ -127,17 +138,23 @@ export function RoomBar({ onListView }) {
   const { open } = useCorner()
   return (
     <nav className="room-bar" aria-label="Site">
-      <button type="button" className="room-btn room-btn--ghost" onClick={() => scrollToTarget(0)} title="Back out to the stars">
+      <Glass
+        size="sm"
+        className="room-glass"
+        onClick={() => scrollToTarget(0)}
+        title="Back out to the stars"
+        aria-label="Gaurang Sultania, back out to the stars"
+      >
         <span aria-hidden="true">✦</span>
-        <span className="room-bar__name">Gaurang Sultania</span>
-      </button>
+        <span className="room-bar__wide">Gaurang Sultania</span>
+      </Glass>
       <div className="room-bar__right">
-        <button type="button" className="room-btn" onClick={() => open('work')}>Work</button>
-        <button type="button" className="room-btn" onClick={() => open('contact')}>Contact</button>
-        <button type="button" className="room-btn room-btn--ghost" onClick={onListView}>
+        <Glass size="sm" className="room-glass" onClick={() => open('work')}>Work</Glass>
+        <Glass size="sm" className="room-glass" onClick={() => open('contact')}>Contact</Glass>
+        <Glass size="sm" className="room-glass" onClick={onListView} aria-label="List view">
           <span aria-hidden="true">☰</span>
           <span className="room-bar__wide">List view</span>
-        </button>
+        </Glass>
       </div>
     </nav>
   )
