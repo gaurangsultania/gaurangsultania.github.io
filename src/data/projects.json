@@ -123,5 +123,36 @@
     "videoURL": "",
     "attachmentURL": "https://gaurangsultania.github.io/assets/Groww - Product Teardown.pdf",
     "caseStudyPageId": "2a6b3620ce2180c786eeda341af00797"
+  },
+  {
+    "id": "442b3620-ce21-8101-a0d8-c3fe9ac8435a",
+    "slug": "teardown-substack",
+    "name": "Teardown — Substack",
+    "tagline": "Why saved articles never get read",
+    "category": [
+      "Teardown",
+      "UX"
+    ],
+    "featured": true,
+    "link": "https://substackfeature2.lovable.app/",
+    "order": 9,
+    "videoURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Substack - Solving Tsundoku.pdf",
+    "caseStudyPageId": "442b3620ce2181babe1bc0ba4097b7fd"
+  },
+  {
+    "id": "442b3620-ce21-8183-8c31-d12781c94502",
+    "slug": "mymuse-brand-strategy",
+    "name": "MyMuse — Brand Strategy",
+    "tagline": "Building trust in a category people avoid talking about",
+    "category": [
+      "Strategy"
+    ],
+    "featured": true,
+    "link": "",
+    "order": 10,
+    "videoURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/MyMuse - Brand Strategy.pdf",
+    "caseStudyPageId": "442b3620ce21812eb5cfd01e976013ab"
   }
 ]
