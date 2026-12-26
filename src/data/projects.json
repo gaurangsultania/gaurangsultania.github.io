@@ -154,5 +154,21 @@
     "videoURL": "",
     "attachmentURL": "https://gaurangsultania.github.io/assets/MyMuse - Brand Strategy.pdf",
     "caseStudyPageId": "442b3620ce21812eb5cfd01e976013ab"
+  },
+  {
+    "id": "442b3620-ce21-812b-af5c-d6664a89a3cd",
+    "slug": "teardown-uber-eats",
+    "name": "Teardown — Uber Eats",
+    "tagline": "Why the same meal costs more on the app",
+    "category": [
+      "Teardown",
+      "UX"
+    ],
+    "featured": true,
+    "link": "https://uber-merchant-dashboard.lovable.app/",
+    "order": 11,
+    "videoURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Uber Eats - Menu Price Inflation.pdf",
+    "caseStudyPageId": "2afb3620ce218066be65f3bdf4313212"
   }
 ]

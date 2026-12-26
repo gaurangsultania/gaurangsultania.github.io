@@ -54,7 +54,7 @@ export function useCorner() {
 export default function Room() {
   const { corner, open, close } = useCorner()
   const [params] = useSearchParams()
-  const editing = params.get('edit') === '1'
+  const editing = import.meta.env.DEV && params.get('edit') === '1'
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [noGL, setNoGL] = useState(false)
   const [inView, setInView] = useState(true)
