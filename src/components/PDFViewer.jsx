@@ -10,7 +10,7 @@ const onCompactChange = (fn) => {
 }
 
 // "…/assets/Groww%20-%20Product%20Teardown.pdf" → "Groww – Product Teardown"
-function fileName(url) {
+export function fileName(url) {
   const file = url.split(/[?#]/)[0].split('/').pop()
   let name = file
   try { name = decodeURIComponent(file) } catch { /* a stray % in the name */ }

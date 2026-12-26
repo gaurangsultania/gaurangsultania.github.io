@@ -1,0 +1,50 @@
+{
+  "Groww - Product Teardown.pdf": {
+    "dir": "groww-product-teardown",
+    "pages": 14,
+    "width": 1600,
+    "height": 900
+  },
+  "MakeMyTrip - Map Based UI.pdf": {
+    "dir": "makemytrip-map-based-ui",
+    "pages": 8,
+    "width": 1600,
+    "height": 900
+  },
+  "MyMuse - Brand Strategy.pdf": {
+    "dir": "mymuse-brand-strategy",
+    "pages": 16,
+    "width": 1600,
+    "height": 900
+  },
+  "Nothing Frame 1 - Poster.pdf": {
+    "dir": "nothing-frame-1-poster",
+    "pages": 1,
+    "width": 1600,
+    "height": 2312
+  },
+  "Proven - Case Competition Deck.pdf": {
+    "dir": "proven-case-competition-deck",
+    "pages": 12,
+    "width": 1600,
+    "height": 900
+  },
+  "Substack - Solving Tsundoku.pdf": {
+    "dir": "substack-solving-tsundoku",
+    "pages": 13,
+    "width": 1600,
+    "height": 900
+  },
+  "Threads - Product Teardown.pdf": {
+    "dir": "threads-product-teardown",
+    "pages": 17,
+    "width": 1600,
+    "height": 900
+  },
+  "Uber Eats - Menu Price Inflation.pdf": {
+    "dir": "uber-eats-menu-price-inflation",
+    "pages": 9,
+    "width": 1600,
+    "height": 900
+  }
+}

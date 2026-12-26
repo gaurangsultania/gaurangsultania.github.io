@@ -191,6 +191,12 @@ function blockToMarkdown(block, depth = 0) {
       const caption = richText(data.caption ?? [])
       line = url ? `![${caption}](${url})\n` : ''; break
     }
+    // the case study page turns ![video](…) into a player
+    case 'video': {
+      if (data.type === 'external') line = `![video](${data.external.url})\n`
+      else console.warn('[fetch-notion]   ⚠ skipped a video uploaded to Notion: its link expires. Embed it from YouTube or Google Drive.')
+      break
+    }
     case 'embed':
     case 'bookmark': {
       const url = data.url ?? ''

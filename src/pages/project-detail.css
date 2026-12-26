@@ -27,6 +27,7 @@ body:has(.case) {
 }
 
 .case a:not(.lg):focus-visible,
+.case-deck-nav button:focus-visible,
 .case-table:focus-visible {
   outline: 2px solid var(--ob-light);
   outline-offset: 4px;
@@ -314,6 +315,90 @@ body:has(.case) {
   display: none;
 }
 
+/* ── the deck ── */
+/* wider than the reading column, from the same left edge, so slides are legible */
+.case-deck-wrap {
+  width: min(1040px, 76vw);
+  margin: 0 0 4.5rem 12vw;
+}
+
+.case-deck {
+  --gap: 10px;
+  margin: 0;
+}
+
+/* one slide and the top of the next, so it's clear there is more */
+.case-slides {
+  position: relative;
+  display: grid;
+  gap: var(--gap);
+  max-height: 84vh;
+  aspect-ratio: var(--slide);
+  box-sizing: content-box;
+  padding-bottom: 3.5rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ob-line-strong) transparent;
+}
+
+.case-slides:focus-visible {
+  outline: 2px solid var(--ob-light);
+  outline-offset: -2px;
+}
+
+.case-slides img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--ob-bg);
+}
+
+.case-deck--single {
+  max-width: 620px;
+}
+
+.case-deck--single .case-slides {
+  max-height: none;
+  padding-bottom: 0;
+  overflow: visible;
+}
+
+.case-deck .case-frame-bar {
+  align-items: center;
+}
+
+.case-deck-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-deck-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ob-title);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.case-deck-nav button {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: var(--ob-title);
+}
+
+.case-deck-nav button:hover:not(:disabled) {
+  color: var(--ob-light);
+}
+
+.case-deck-nav button:disabled {
+  opacity: 0.35;
+}
+
 /* ── video and PDF ── */
 .case-frame {
   overflow: hidden;
@@ -441,6 +526,33 @@ body:has(.case) {
 
   .case-title {
     font-size: 42px;
+  }
+
+  .case-deck-wrap {
+    width: 90vw;
+    margin-left: 5vw;
+  }
+
+  /* slides are small here, so two fit */
+  .case-slides {
+    padding-bottom: 65%;
+  }
+
+  .case-deck .case-frame-bar {
+    padding: 0.35rem 0.9rem 0.35rem 0.35rem;
+  }
+
+  .case-deck:not(.case-deck--single) .case-deck-name {
+    display: none;
+  }
+
+  .case-deck--single .case-deck-name {
+    padding-left: 0.55rem;
+  }
+
+  .case-deck-nav button {
+    width: 36px;
+    height: 36px;
   }
 
   /* cells keep a readable width and the table scrolls in its wrapper */
