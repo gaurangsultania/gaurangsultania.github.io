@@ -1,28 +1,44 @@
+import { useSyncExternalStore } from 'react'
+import { Glass } from './glass/LiquidGlass'
+
+// Phone browsers show an embedded PDF as a single page or a blank box, so they
+// get a button that opens the file in their own viewer instead.
+const compact = window.matchMedia('(max-width: 640px), (hover: none)')
+const onCompactChange = (fn) => {
+  compact.addEventListener('change', fn)
+  return () => compact.removeEventListener('change', fn)
+}
+
+// "…/assets/Groww%20-%20Product%20Teardown.pdf" → "Groww – Product Teardown"
+function fileName(url) {
+  const file = url.split(/[?#]/)[0].split('/').pop()
+  let name = file
+  try { name = decodeURIComponent(file) } catch { /* a stray % in the name */ }
+  return name.trim().replace(/\.pdf$/i, '').replace(/ - /g, ' – ')
+}
+
 export default function PDFViewer({ url }) {
-  if (!url) return null
+  const isCompact = useSyncExternalStore(onCompactChange, () => compact.matches)
+  const name = fileName(url)
+  const link = { href: url, target: '_blank', rel: 'noopener noreferrer' }
+
+  if (isCompact) {
+    return (
+      <div className="case-file">
+        <p className="case-file-name">{name}</p>
+        <Glass as="a" size="sm" {...link}>Open the PDF ↗</Glass>
+      </div>
+    )
+  }
 
   return (
-    <div className="w-full rounded-sm overflow-hidden border border-border">
-      <div className="flex items-center justify-between px-4 py-2 bg-surface border-b border-border">
-        <span className="text-xs font-semibold text-muted tracking-wider uppercase">Document</span>
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs font-semibold text-white hover:text-muted transition-colors flex items-center gap-1.5"
-        >
-          Open in new tab
-          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-            <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </a>
+    <div className="case-frame">
+      <div className="case-frame-bar">
+        <span>{name}</span>
+        <a {...link}>Open in new tab ↗</a>
       </div>
-      <iframe
-        src={url}
-        title="Project attachment"
-        className="w-full"
-        style={{ height: '70vh', minHeight: '500px' }}
-      />
+      {/* navpanes=0: Chrome's page thumbnails would take half the column */}
+      <iframe src={`${url}#navpanes=0`} title={name} loading="lazy" className="case-pdf" />
     </div>
   )
 }

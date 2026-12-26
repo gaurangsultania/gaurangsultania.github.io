@@ -262,7 +262,9 @@ export default function RoomScene({ corner, running, onOpen, onFail }) {
         const el = tagRefs.current[h.id]
         if (!el) continue
         const [x, y] = uvToScreen(h.tag, { ...map, offset: parallaxOffset(S.depthAt(h.tag), pp) })
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+        // a mouse can't pan, so there every sparkle stays inside the window
+        const tx = touch ? x : clamp(x, 16, S.w - 16)
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
       }
       scene.screens.forEach((s, i) => {
         const el = screenRefs.current[i]
@@ -352,7 +354,8 @@ export default function RoomScene({ corner, running, onOpen, onFail }) {
     const [x, y] = local(e)
     if (e.pointerType === 'mouse') {
       S.pointerT = [(x / S.w - 0.5) * 2, (y / S.h - 0.5) * 2]
-      if (!S.corner) setHot(hitTest(x, y))
+      // a sparkle can sit just outside its object, and names it by itself
+      if (!S.corner && !e.target.closest?.('.room-tag')) setHot(hitTest(x, y))
     }
     if (S.drag) {
       const dx = x - S.drag.x
@@ -450,7 +453,7 @@ export default function RoomScene({ corner, running, onOpen, onFail }) {
             key={h.id}
             ref={(el) => (tagRefs.current[h.id] = el)}
             type="button"
-            className={`room-tag${hover === h.id ? ' is-hot' : ''}`}
+            className={`room-tag${h.tag[0] > 0.7 ? ' room-tag--flip' : ''}${hover === h.id ? ' is-hot' : ''}`}
             aria-label={`${h.label}: ${h.caption}`}
             onMouseEnter={() => !corner && setHot(h.id)}
             onMouseLeave={() => !corner && setHot(null)}

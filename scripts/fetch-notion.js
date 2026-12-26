@@ -32,26 +32,25 @@ function toSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
-// ─── Fix 3: rich_text → Markdown (bold trailing-space edge case) ───────────────
-// WRONG: **TripTalk, **   RIGHT: **TripTalk,**
-// The space must live OUTSIDE the closing **, not inside it.
+// ─── Fix 3: rich_text → Markdown (spaces at the edge of a styled run) ──────────
+// WRONG: **TripTalk, **  or  *** (link:** *   RIGHT: **TripTalk,**  and  ***(link:***
+// Markdown ignores marks with a space just inside them and prints the asterisks,
+// so spaces on either side live OUTSIDE every mark, and outside links too.
 
 function richText(fragments = []) {
   return fragments
     // custom emoji only exist inside Notion; on the site they'd print as ":name:"
     .filter((t) => !(t.type === 'mention' && t.mention?.type === 'custom_emoji'))
     .map((t) => {
-      let s = t.plain_text
-      if (t.annotations?.code) s = `\`${s}\``
-      if (t.annotations?.bold) {
-        const core  = s.trimEnd()
-        const trail = s.slice(core.length)   // preserve any trailing whitespace
-        s = `**${core}**${trail}`
-      }
+      const [, lead, core, trail] = t.plain_text.match(/^(\s*)([\s\S]*?)(\s*)$/)
+      if (!core) return t.plain_text
+      let s = core
+      if (t.annotations?.code)          s = `\`${s}\``
+      if (t.annotations?.bold)          s = `**${s}**`
       if (t.annotations?.italic)        s = `*${s}*`
       if (t.annotations?.strikethrough) s = `~~${s}~~`
       if (t.href) s = `[${s}](${t.href})`
-      return s
+      return lead + s + trail
     })
     .join('')
 }

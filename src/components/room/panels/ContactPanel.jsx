@@ -1,22 +1,23 @@
+import { Glass } from '../../glass/LiquidGlass'
 import { contactLinks } from '../../Contact'
 
 export default function ContactPanel() {
   return (
-    <div>
-      <p className="room-panel__lead">The best conversations start with a real question.</p>
-      <div className="room-links room-links--stack">
+    <>
+      <p className="room-panel__line">The best conversations start with a real question.</p>
+      <div className="room-links">
         {contactLinks.map((l) => (
-          <a
+          <Glass
             key={l.label}
-            className="room-btn"
+            as="a"
             href={l.href}
             target={l.href.startsWith('mailto') ? undefined : '_blank'}
             rel="noopener noreferrer"
           >
             {l.label}
-          </a>
+          </Glass>
         ))}
       </div>
-    </div>
+    </>
   )
 }

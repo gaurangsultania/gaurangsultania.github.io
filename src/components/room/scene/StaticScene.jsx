@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import raw from './scene.json'
 
 // The painting without WebGL: for reduced motion, old devices, and the editor.
@@ -10,28 +10,40 @@ const pts = (poly) => poly.map((p) => p.join(',')).join(' ')
 export default function StaticScene({ onOpen }) {
   const [W, H] = raw.size
   const [hot, setHot] = useState(null)
+
+  // a narrow window starts on the middle of the painting and swipes to the rest
+  const pan = useRef(null)
+  useLayoutEffect(() => {
+    const el = pan.current
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+  }, [])
+
   return (
-    <svg className="room-static" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="group" aria-label="Gaurang's room">
-      <image href={url(raw.textures.base)} width={W} height={H} />
-      {raw.hotspots.map((h) => (
-        <g
-          key={h.id}
-          role="button"
-          tabIndex={0}
-          aria-label={`${h.label}: ${h.caption}`}
-          className={`room-static__spot${hot === h.id ? ' is-hot' : ''}`}
-          onMouseEnter={() => setHot(h.id)}
-          onMouseLeave={() => setHot(null)}
-          onFocus={() => setHot(h.id)}
-          onBlur={() => setHot(null)}
-          onClick={() => onOpen(h.id)}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen(h.id))}
-        >
-          <polygon points={pts(h.poly)} />
-          <text x={h.tag[0]} y={h.tag[1]} textAnchor="middle">{h.label}</text>
-        </g>
-      ))}
-    </svg>
+    <div ref={pan} className="room-static-pan">
+      <svg className="room-static" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="group" aria-label="Gaurang's room">
+        <image href={url(raw.textures.base)} width={W} height={H} />
+        {raw.hotspots.map((h) => (
+          <g
+            key={h.id}
+            role="button"
+            tabIndex={0}
+            aria-label={`${h.label}: ${h.caption}`}
+            className={`room-static__spot${hot === h.id ? ' is-hot' : ''}`}
+            onMouseEnter={() => setHot(h.id)}
+            onMouseLeave={() => setHot(null)}
+            onFocus={() => setHot(h.id)}
+            onBlur={() => setHot(null)}
+            onClick={() => onOpen(h.id)}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen(h.id))}
+          >
+            <polygon points={pts(h.poly)} />
+            {/* the label is set in mono, so its plate can be sized by counting letters */}
+            <rect x={h.tag[0] - h.label.length * 6 - 16} y={h.tag[1] - 24} width={h.label.length * 12 + 32} height={36} rx={18} />
+            <text x={h.tag[0]} y={h.tag[1]} textAnchor="middle">{h.label}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
   )
 }
 

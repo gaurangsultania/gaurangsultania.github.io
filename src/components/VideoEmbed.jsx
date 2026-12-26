@@ -17,13 +17,13 @@ export default function VideoEmbed({ url }) {
   if (!embedUrl) return null
 
   return (
-    <div className="w-full rounded-sm overflow-hidden border border-border aspect-video">
+    <div className="case-frame">
       <iframe
         src={embedUrl}
         title="Project video"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
-        className="w-full h-full"
+        className="case-video"
       />
     </div>
   )
