@@ -1,4 +1,5 @@
 import { useParams, Link } from 'react-router-dom'
+import { backToWork } from '../components/room/session'
 import { useRef, useEffect, useLayoutEffect } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -149,11 +150,13 @@ const mdComponents = {
   strong: ({ children }) => <strong className="text-cream font-mono" style={{ fontWeight: 500 }}>{children}</strong>,
 }
 
-// Placeholder sections shown when no Notion page is linked yet
+// Reminders for the author while a case study is still empty. Development only:
+// visitors just see the title, tagline, link and attachment.
 const PLACEHOLDER_SECTIONS = ['Overview', 'Problem', 'Research & Insights', 'Solution', 'Outcomes']
 
 export default function ProjectDetail() {
   const { slug } = useParams()
+  const back = backToWork()
   const project    = projects.find((p) => p.slug === slug)
   const caseStudy  = getCaseStudy(slug)
 
@@ -166,7 +169,7 @@ export default function ProjectDetail() {
         <p className="font-mono text-stone" style={{ fontSize: '12px', marginBottom: '1.5rem' }}>
           project not found.
         </p>
-        <Glass as={Link} to="/" state={{ section: 'work' }} size="sm">
+        <Glass as={Link} to={back.to} state={back.state} size="sm">
           ← All work
         </Glass>
       </div>
@@ -181,7 +184,7 @@ export default function ProjectDetail() {
     <div className="bg-canvas min-h-screen">
       {/* Back link */}
       <div className="content-wrap" style={{ paddingTop: '3rem' }}>
-        <Glass as={Link} to="/" state={{ section: 'work' }} size="sm">
+        <Glass as={Link} to={back.to} state={back.state} size="sm">
           ← Work
         </Glass>
       </div>
@@ -230,7 +233,7 @@ export default function ProjectDetail() {
               {caseStudy.markdown}
             </ReactMarkdown>
           </Section>
-        ) : (
+        ) : import.meta.env.DEV && (
           <div style={{ marginTop: '3rem' }}>
             {PLACEHOLDER_SECTIONS.map((title, i) => (
               <Section key={title} delay={i * 60}>
@@ -260,7 +263,7 @@ export default function ProjectDetail() {
       {/* Footer nav */}
       <div className="content-wrap" style={{ paddingBottom: '4rem' }}>
         <div className="divider" style={{ marginBottom: '2rem' }} />
-        <Glass as={Link} to="/" state={{ section: 'work' }} size="sm">
+        <Glass as={Link} to={back.to} state={back.state} size="sm">
           ← Work
         </Glass>
       </div>

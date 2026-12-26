@@ -14,7 +14,7 @@ function useReveal(ref) {
   }, [ref])
 }
 
-const contactLinks = [
+export const contactLinks = [
   { label: 'gaurangsultania@gmail.com', href: 'mailto:gaurangsultania@gmail.com' },
   { label: 'LinkedIn',                  href: 'https://linkedin.com/in/gaurangsultania' },
   { label: 'GitHub',                    href: 'https://github.com/gaurangsultania' },

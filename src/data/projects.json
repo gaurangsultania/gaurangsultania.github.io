@@ -24,10 +24,10 @@
       "Strategy"
     ],
     "featured": true,
-    "link": "",
+    "link": "https://proven-talent-discover.lovable.app/",
     "order": 2,
     "videoURL": "",
-    "attachmentURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Proven - Case Competition Deck.pdf",
     "caseStudyPageId": "2a6b3620ce21807dbfe9d27c2f2a0832"
   },
   {
@@ -40,10 +40,10 @@
       "UX"
     ],
     "featured": true,
-    "link": "https://app.getrocket.com/share/placeholder",
+    "link": "https://preview.builtwithrocket.new/nothing-frame-4umvi56",
     "order": 3,
     "videoURL": "",
-    "attachmentURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Nothing Frame 1 - Poster.pdf",
     "caseStudyPageId": "34fb3620ce218132a9efd10a7b9f8999"
   },
   {
@@ -56,7 +56,7 @@
       "Strategy"
     ],
     "featured": true,
-    "link": "https://app.getrocket.com/share/placeholder",
+    "link": "https://aarogya-sahayak-2ryg014.public.builtwithrocket.new/pages/landing_page.html",
     "order": 4,
     "videoURL": "",
     "attachmentURL": "",
@@ -72,7 +72,7 @@
       "UX"
     ],
     "featured": true,
-    "link": "",
+    "link": "https://gaurangsultania.github.io/assets/Threads - Product Teardown.pdf",
     "order": 5,
     "videoURL": "",
     "attachmentURL": "",
@@ -107,5 +107,68 @@
     "videoURL": "",
     "attachmentURL": "",
     "caseStudyPageId": "29cb3620ce2180a998ead87a2b906bd0"
+  },
+  {
+    "id": "442b3620-ce21-81a1-9382-d1d035918a69",
+    "slug": "teardown-groww",
+    "name": "Teardown — Groww",
+    "tagline": "What it takes to make investing feel simple",
+    "category": [
+      "Teardown",
+      "UX"
+    ],
+    "featured": true,
+    "link": "",
+    "order": 8,
+    "videoURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Groww - Product Teardown.pdf",
+    "caseStudyPageId": "2a6b3620ce2180c786eeda341af00797"
+  },
+  {
+    "id": "442b3620-ce21-8101-a0d8-c3fe9ac8435a",
+    "slug": "teardown-substack",
+    "name": "Teardown — Substack",
+    "tagline": "Why saved articles never get read",
+    "category": [
+      "Teardown",
+      "UX"
+    ],
+    "featured": true,
+    "link": "https://substackfeature2.lovable.app/",
+    "order": 9,
+    "videoURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Substack - Solving Tsundoku.pdf",
+    "caseStudyPageId": "442b3620ce2181babe1bc0ba4097b7fd"
+  },
+  {
+    "id": "442b3620-ce21-8183-8c31-d12781c94502",
+    "slug": "mymuse-brand-strategy",
+    "name": "MyMuse — Brand Strategy",
+    "tagline": "Building trust in a category people avoid talking about",
+    "category": [
+      "Strategy"
+    ],
+    "featured": true,
+    "link": "",
+    "order": 10,
+    "videoURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/MyMuse - Brand Strategy.pdf",
+    "caseStudyPageId": "442b3620ce21812eb5cfd01e976013ab"
+  },
+  {
+    "id": "442b3620-ce21-812b-af5c-d6664a89a3cd",
+    "slug": "teardown-uber-eats",
+    "name": "Teardown — Uber Eats",
+    "tagline": "Why the same meal costs more on the app",
+    "category": [
+      "Teardown",
+      "UX"
+    ],
+    "featured": true,
+    "link": "https://uber-merchant-dashboard.lovable.app/",
+    "order": 11,
+    "videoURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Uber Eats - Menu Price Inflation.pdf",
+    "caseStudyPageId": "2afb3620ce218066be65f3bdf4313212"
   }
 ]

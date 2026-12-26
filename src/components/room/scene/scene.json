@@ -1,0 +1,906 @@
+{
+  "_readme": "All coordinates are pixels in the painting (size). Edit visually with ?edit=1 on the room page, then paste the copied JSON here.",
+  "size": [
+    1672,
+    941
+  ],
+  "textures": {
+    "base": "room/art/room.webp",
+    "depth": "room/art/depth.webp"
+  },
+  "parallax": {
+    "focus": 0.25,
+    "strength": 0.022
+  },
+  "outside": {
+    "mode": "painted",
+    "skyTop": 96,
+    "skyLeft": 893,
+    "horizon": 335
+  },
+  "mobileStartX": 1400,
+  "hotspots": [
+    {
+      "id": "photos",
+      "label": "Photos",
+      "caption": "through my lens",
+      "tag": [
+        615,
+        420
+      ],
+      "poly": [
+        [
+          490,
+          184
+        ],
+        [
+          740,
+          184
+        ],
+        [
+          740,
+          396
+        ],
+        [
+          490,
+          396
+        ]
+      ]
+    },
+    {
+      "id": "reading",
+      "label": "Reading",
+      "caption": "books I've read",
+      "tag": [
+        860,
+        640
+      ],
+      "poly": [
+        [
+          468,
+          430
+        ],
+        [
+          600,
+          430
+        ],
+        [
+          660,
+          448
+        ],
+        [
+          800,
+          460
+        ],
+        [
+          1000,
+          470
+        ],
+        [
+          1120,
+          498
+        ],
+        [
+          1168,
+          518
+        ],
+        [
+          1178,
+          700
+        ],
+        [
+          1100,
+          706
+        ],
+        [
+          612,
+          706
+        ],
+        [
+          470,
+          706
+        ],
+        [
+          470,
+          455
+        ]
+      ]
+    },
+    {
+      "id": "music",
+      "label": "Music",
+      "caption": "songs I make",
+      "tag": [
+        130,
+        700
+      ],
+      "poly": [
+        [
+          62,
+          425
+        ],
+        [
+          180,
+          385
+        ],
+        [
+          255,
+          300
+        ],
+        [
+          300,
+          310
+        ],
+        [
+          335,
+          360
+        ],
+        [
+          330,
+          418
+        ],
+        [
+          420,
+          420
+        ],
+        [
+          412,
+          345
+        ],
+        [
+          440,
+          338
+        ],
+        [
+          470,
+          470
+        ],
+        [
+          495,
+          540
+        ],
+        [
+          495,
+          725
+        ],
+        [
+          465,
+          730
+        ],
+        [
+          440,
+          640
+        ],
+        [
+          392,
+          625
+        ],
+        [
+          180,
+          655
+        ],
+        [
+          85,
+          655
+        ],
+        [
+          62,
+          600
+        ]
+      ]
+    },
+    {
+      "id": "product",
+      "label": "Product",
+      "caption": "case studies",
+      "tag": [
+        1470,
+        575
+      ],
+      "poly": [
+        [
+          1388,
+          180
+        ],
+        [
+          1585,
+          112
+        ],
+        [
+          1595,
+          320
+        ],
+        [
+          1538,
+          320
+        ],
+        [
+          1535,
+          470
+        ],
+        [
+          1475,
+          475
+        ],
+        [
+          1480,
+          505
+        ],
+        [
+          1420,
+          505
+        ],
+        [
+          1366,
+          470
+        ],
+        [
+          1366,
+          330
+        ],
+        [
+          1390,
+          320
+        ]
+      ]
+    },
+    {
+      "id": "tech",
+      "label": "Technology",
+      "caption": "things I've built",
+      "tag": [
+        1290,
+        535
+      ],
+      "poly": [
+        [
+          1272,
+          372
+        ],
+        [
+          1362,
+          365
+        ],
+        [
+          1364,
+          470
+        ],
+        [
+          1345,
+          505
+        ],
+        [
+          1235,
+          505
+        ],
+        [
+          1240,
+          470
+        ],
+        [
+          1272,
+          455
+        ]
+      ]
+    }
+  ],
+  "window": [
+    [
+      [
+        826,
+        96
+      ],
+      [
+        880,
+        96
+      ],
+      [
+        880,
+        428
+      ],
+      [
+        826,
+        428
+      ]
+    ],
+    [
+      [
+        893,
+        96
+      ],
+      [
+        1148,
+        96
+      ],
+      [
+        1148,
+        428
+      ],
+      [
+        893,
+        428
+      ]
+    ],
+    [
+      [
+        1162,
+        96
+      ],
+      [
+        1220,
+        96
+      ],
+      [
+        1220,
+        428
+      ],
+      [
+        1162,
+        428
+      ]
+    ]
+  ],
+  "screens": [
+    {
+      "kind": "playhead",
+      "depth": 0.58,
+      "quad": [
+        [
+          222,
+          468
+        ],
+        [
+          318,
+          466
+        ],
+        [
+          319,
+          520
+        ],
+        [
+          223,
+          522
+        ]
+      ]
+    },
+    {
+      "kind": "cursor",
+      "depth": 0.58,
+      "quad": [
+        [
+          1371,
+          330
+        ],
+        [
+          1530,
+          316
+        ],
+        [
+          1528,
+          456
+        ],
+        [
+          1373,
+          462
+        ]
+      ]
+    },
+    {
+      "kind": "flicker",
+      "depth": 0.58,
+      "quad": [
+        [
+          1281,
+          378
+        ],
+        [
+          1360,
+          370
+        ],
+        [
+          1358,
+          450
+        ],
+        [
+          1283,
+          456
+        ]
+      ]
+    }
+  ],
+  "glows": [
+    {
+      "at": [
+        128,
+        312
+      ],
+      "r": 75,
+      "color": "#ffd88a",
+      "power": 0.45,
+      "mode": "flicker"
+    },
+    {
+      "at": [
+        128,
+        330
+      ],
+      "r": 260,
+      "color": "#ffb46b",
+      "power": 0.22,
+      "mode": "flicker"
+    },
+    {
+      "at": [
+        500,
+        485
+      ],
+      "r": 60,
+      "color": "#ffe2a8",
+      "power": 0.5,
+      "mode": "flicker"
+    },
+    {
+      "at": [
+        505,
+        520
+      ],
+      "r": 220,
+      "color": "#ffb46b",
+      "power": 0.24,
+      "mode": "flicker"
+    },
+    {
+      "at": [
+        1370,
+        628
+      ],
+      "r": 65,
+      "color": "#ffe2a8",
+      "power": 0.5,
+      "mode": "flicker"
+    },
+    {
+      "at": [
+        1380,
+        660
+      ],
+      "r": 250,
+      "color": "#ffb46b",
+      "power": 0.24,
+      "mode": "flicker"
+    },
+    {
+      "at": [
+        660,
+        48
+      ],
+      "r": 55,
+      "color": "#ffd88a",
+      "power": 0.35,
+      "mode": "steady"
+    },
+    {
+      "at": [
+        732,
+        58
+      ],
+      "r": 55,
+      "color": "#ffd88a",
+      "power": 0.35,
+      "mode": "steady"
+    },
+    {
+      "at": [
+        250,
+        495
+      ],
+      "r": 170,
+      "color": "#9fbfff",
+      "power": 0.16,
+      "mode": "steady"
+    },
+    {
+      "at": [
+        1450,
+        390
+      ],
+      "r": 200,
+      "color": "#a8c8ff",
+      "power": 0.14,
+      "mode": "steady"
+    },
+    {
+      "at": [
+        1320,
+        415
+      ],
+      "r": 130,
+      "color": "#a8c8ff",
+      "power": 0.12,
+      "mode": "steady"
+    },
+    {
+      "at": [
+        1020,
+        300
+      ],
+      "r": 320,
+      "color": "#d7a0ff",
+      "power": 0.07,
+      "mode": "steady"
+    },
+    {
+      "at": [
+        500,
+        190
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        500,
+        387
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        530,
+        190
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        530,
+        387
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        560,
+        190
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        560,
+        387
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        590,
+        190
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        590,
+        387
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        618,
+        190
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        618,
+        387
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        646,
+        190
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        646,
+        387
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        676,
+        190
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        676,
+        387
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        706,
+        190
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        706,
+        387
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        734,
+        190
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        734,
+        387
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        497,
+        225
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        733,
+        225
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        497,
+        260
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        733,
+        260
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        497,
+        295
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        733,
+        295
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        497,
+        330
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        733,
+        330
+      ],
+      "r": 11,
+      "color": "#ffb86b",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        497,
+        362
+      ],
+      "r": 11,
+      "color": "#ffe0a0",
+      "power": 0.6,
+      "mode": "twinkle"
+    },
+    {
+      "at": [
+        733,
+        362
+      ],
+      "r": 11,
+      "color": "#ffcf7a",
+      "power": 0.6,
+      "mode": "twinkle"
+    }
+  ],
+  "sways": [
+    {
+      "box": [
+        478,
+        12,
+        604,
+        182
+      ],
+      "pivot": [
+        540,
+        18
+      ],
+      "reach": 165,
+      "amp": 4,
+      "speed": 0.55,
+      "phase": 0
+    },
+    {
+      "box": [
+        58,
+        298,
+        132,
+        392
+      ],
+      "pivot": [
+        95,
+        360
+      ],
+      "reach": 60,
+      "amp": 2.5,
+      "speed": 0.8,
+      "phase": 1.2
+    },
+    {
+      "box": [
+        1492,
+        612,
+        1612,
+        705
+      ],
+      "pivot": [
+        1550,
+        705
+      ],
+      "reach": 90,
+      "amp": 3,
+      "speed": 0.7,
+      "phase": 2.4
+    },
+    {
+      "box": [
+        746,
+        48,
+        824,
+        475
+      ],
+      "pivot": [
+        785,
+        52
+      ],
+      "reach": 420,
+      "amp": 2,
+      "speed": 0.4,
+      "phase": 0.5
+    },
+    {
+      "box": [
+        1222,
+        48,
+        1312,
+        475
+      ],
+      "pivot": [
+        1265,
+        52
+      ],
+      "reach": 420,
+      "amp": 2,
+      "speed": 0.37,
+      "phase": 1.7
+    }
+  ],
+  "steams": [
+    {
+      "at": [
+        1398,
+        492
+      ],
+      "height": 70,
+      "power": 0.35
+    }
+  ],
+  "layers": []
+}

@@ -1,0 +1,10 @@
+{
+  "_readme": "Fill in your links. Entries with an empty url are hidden. 'embed' is the SoundCloud player shown at the top.",
+  "tagline": "music made quietly, in between other things.",
+  "embed": "https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F687628549&show_artwork=true",
+  "links": [
+    { "label": "SoundCloud", "url": "" },
+    { "label": "YouTube", "url": "" },
+    { "label": "Spotify", "url": "" }
+  ]
+}
