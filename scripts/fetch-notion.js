@@ -38,6 +38,8 @@ function toSlug(name) {
 
 function richText(fragments = []) {
   return fragments
+    // custom emoji only exist inside Notion; on the site they'd print as ":name:"
+    .filter((t) => !(t.type === 'mention' && t.mention?.type === 'custom_emoji'))
     .map((t) => {
       let s = t.plain_text
       if (t.annotations?.code) s = `\`${s}\``
@@ -140,6 +142,23 @@ function tableToMarkdown(block) {
   }
 }
 
+// Join sibling blocks. A list needs a blank line after it, otherwise Markdown
+// reads the next paragraph as part of the last bullet.
+const isListBlock = (b) => b.type === 'bulleted_list_item' || b.type === 'numbered_list_item'
+
+function blocksToMarkdown(blocks, depth = 0) {
+  let out = ''
+  let prev = null
+  for (const block of blocks) {
+    const md = blockToMarkdown(block, depth)
+    if (!md) continue
+    if (prev) out += isListBlock(prev) && !isListBlock(block) ? '\n\n' : '\n'
+    out += md
+    prev = block
+  }
+  return out
+}
+
 // ─── Block → Markdown (depth-aware for nested lists) ──────────────────────────
 // depth controls the leading indentation so react-markdown parses
 // nested bulleted/numbered items as true nested <ul>/<ol> elements.
@@ -186,12 +205,8 @@ function blockToMarkdown(block, depth = 0) {
   // callouts etc. act as containers in Notion but should not push their
   // children deeper in the markdown output.
   if (block._children?.length) {
-    const isList     = type === 'bulleted_list_item' || type === 'numbered_list_item'
-    const childDepth = isList ? depth + 1 : depth
-    const childMd = block._children
-      .map((child) => blockToMarkdown(child, childDepth))
-      .filter(Boolean)
-      .join('\n')
+    const childDepth = isListBlock(block) ? depth + 1 : depth
+    const childMd = blocksToMarkdown(block._children, childDepth)
     if (childMd) line = line + '\n' + childMd
   }
 
@@ -287,7 +302,7 @@ async function fetchPageMarkdown(pageId) {
   await Promise.all(blocks.map(enrichBlock))
 
   // 3. Convert to markdown, then normalise list indentation
-  const raw = blocks.map((b) => blockToMarkdown(b, 0)).filter(Boolean).join('\n')
+  const raw = blocksToMarkdown(blocks)
   return normalizeListIndents(raw)
 }
 

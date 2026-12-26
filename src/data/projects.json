@@ -24,10 +24,10 @@
       "Strategy"
     ],
     "featured": true,
-    "link": "",
+    "link": "https://proven-talent-discover.lovable.app/",
     "order": 2,
     "videoURL": "",
-    "attachmentURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Proven - Case Competition Deck.pdf",
     "caseStudyPageId": "2a6b3620ce21807dbfe9d27c2f2a0832"
   },
   {
@@ -40,10 +40,10 @@
       "UX"
     ],
     "featured": true,
-    "link": "https://app.getrocket.com/share/placeholder",
+    "link": "https://preview.builtwithrocket.new/nothing-frame-4umvi56",
     "order": 3,
     "videoURL": "",
-    "attachmentURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Nothing Frame 1 - Poster.pdf",
     "caseStudyPageId": "34fb3620ce218132a9efd10a7b9f8999"
   },
   {
@@ -56,7 +56,7 @@
       "Strategy"
     ],
     "featured": true,
-    "link": "https://app.getrocket.com/share/placeholder",
+    "link": "https://aarogya-sahayak-2ryg014.public.builtwithrocket.new/pages/landing_page.html",
     "order": 4,
     "videoURL": "",
     "attachmentURL": "",
@@ -72,7 +72,7 @@
       "UX"
     ],
     "featured": true,
-    "link": "",
+    "link": "https://gaurangsultania.github.io/assets/Threads - Product Teardown.pdf",
     "order": 5,
     "videoURL": "",
     "attachmentURL": "",
@@ -107,5 +107,21 @@
     "videoURL": "",
     "attachmentURL": "",
     "caseStudyPageId": "29cb3620ce2180a998ead87a2b906bd0"
+  },
+  {
+    "id": "442b3620-ce21-81a1-9382-d1d035918a69",
+    "slug": "teardown-groww",
+    "name": "Teardown — Groww",
+    "tagline": "What it takes to make investing feel simple",
+    "category": [
+      "Teardown",
+      "UX"
+    ],
+    "featured": true,
+    "link": "",
+    "order": 8,
+    "videoURL": "",
+    "attachmentURL": "https://gaurangsultania.github.io/assets/Groww - Product Teardown.pdf",
+    "caseStudyPageId": "2a6b3620ce2180c786eeda341af00797"
   }
 ]

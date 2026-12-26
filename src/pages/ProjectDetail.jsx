@@ -150,7 +150,8 @@ const mdComponents = {
   strong: ({ children }) => <strong className="text-cream font-mono" style={{ fontWeight: 500 }}>{children}</strong>,
 }
 
-// Placeholder sections shown when no Notion page is linked yet
+// Reminders for the author while a case study is still empty. Development only:
+// visitors just see the title, tagline, link and attachment.
 const PLACEHOLDER_SECTIONS = ['Overview', 'Problem', 'Research & Insights', 'Solution', 'Outcomes']
 
 export default function ProjectDetail() {
@@ -232,7 +233,7 @@ export default function ProjectDetail() {
               {caseStudy.markdown}
             </ReactMarkdown>
           </Section>
-        ) : (
+        ) : import.meta.env.DEV && (
           <div style={{ marginTop: '3rem' }}>
             {PLACEHOLDER_SECTIONS.map((title, i) => (
               <Section key={title} delay={i * 60}>
