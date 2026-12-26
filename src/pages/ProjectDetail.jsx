@@ -34,6 +34,10 @@ const mdComponents = {
     const video = !rest.length && only?.tagName === 'img' && only.properties.alt === 'video'
     return video ? <VideoEmbed url={only.properties.src} /> : <p>{children}</p>
   },
+  // the importer writes /assets/…, which must follow wherever the site is served
+  img: ({ src, alt }) => (
+    <img src={src?.replace(/^\/(?!\/)/, import.meta.env.BASE_URL)} alt={alt} loading="lazy" />
+  ),
   a: ({ href, children }) => (
     <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
   ),
