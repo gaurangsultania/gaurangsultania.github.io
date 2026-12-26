@@ -1,4 +1,4 @@
-import{r as We,g as Ny,j as Jn,R as Dd}from"./vendor-CGZquG1E.js";/**
+import{r as We,g as Ny,j as Jn,R as Dd}from"./vendor-B1d9A2Os.js";/**
  * @license
  * Copyright 2010-2024 Three.js Authors
  * SPDX-License-Identifier: MIT
