@@ -16,6 +16,8 @@ The 3D room behind the door, made in **Blender 5.2 LTS**. Open `room.blend`.
 - **Move something:** open `room.blend`, select it, move it, save. Objects are grouped by corner: Music, Photos, Reading, Product, Technology.
 - **Change an object itself:** open its file in `assets/`, edit, save. `room.blend` picks it up the next time it opens. The chair and the speaker are each used twice.
 - **Change a screen or poster:** replace the picture in `surfaces/`, keeping its name and shape.
+- **Change the city:** the `Outside` collection. `Sign_Light` and `Street_Light` in `Lights` are its coral and teal light falling into the room.
+- **Change the rug:** its colour is the `Rug_Pile` material; its thickness is the `Pile` modifier on `Rug`.
 - **Change the light:** the `Lights` collection. Overall brightness is Render Properties → Color Management → Exposure.
 - **The painted look:** the `Painted_Finish` node group in the Compositor.
 
