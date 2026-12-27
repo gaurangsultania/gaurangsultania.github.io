@@ -142,7 +142,7 @@ void main() {
   // hovered object: lift it a touch and give it a soft rim of light
   vec4 hm = texture2D(uHover, uvP);
   col *= 1.0 + 0.22 * hm.r * uHoverAmt;
-  col += vec3(1.0, 0.92, 0.8) * max(hm.g - hm.r, 0.0) * 0.6 * uHoverAmt;
+  col += vec3(1.0, 0.92, 0.8) * max(hm.g - hm.r, 0.0) * 0.3 * uHoverAmt;
 
   // dust drifting where the light falls
   float bright = smoothstep(0.3, 0.62, dot(col, vec3(0.299, 0.587, 0.114)));
