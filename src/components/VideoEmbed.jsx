@@ -1,5 +1,5 @@
 // Accepts a YouTube or Google Drive link, or an embed URL, and renders a responsive 16:9 iframe.
-function toEmbedUrl(url) {
+export function toEmbedUrl(url) {
   if (!url) return null
   // Already an embed URL
   if (url.includes('youtube.com/embed/')) return url
