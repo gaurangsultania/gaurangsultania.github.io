@@ -32,5 +32,5 @@ yarn-error.log*
 
 # Blender backups and renders
 *.blend[1-9]
-blender/preview.png
-blender/room.png
+blender/preview*.png
+blender/room-*.png
