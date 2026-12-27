@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import music from '../../../data/music.json'
 import { Glass } from '../../glass/LiquidGlass'
 import { ambient } from '../../cosmic/audio'
@@ -10,98 +10,100 @@ const LISTS = [
 ]
 
 const YT = 'https://www.youtube-nocookie.com'
-const playerUrl = (song) =>
-  `${toEmbedUrl(song.url).replace('https://www.youtube.com', YT)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`
+const PLAYING = 1
+const playerUrl = (song) => `${toEmbedUrl(song.url).replace('https://www.youtube.com', YT)}?playsinline=1&rel=0&enablejsapi=1`
 
-// both players take commands as messages, so one can stop for the other
-const pauseYouTube = (frame) =>
-  frame?.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', YT)
-const pauseSoundCloud = (frame) =>
-  frame?.contentWindow?.postMessage('{"method":"pause"}', 'https://w.soundcloud.com')
+// A player is a page of its own, so each loads only when the panel is scrolled
+// near it. (loading="lazy" reaches so far ahead that it fetched all of them.)
+function Song({ song }) {
+  const frame = useRef(null)
+  const [near, setNear] = useState(false)
 
-export default function MusicPanel() {
-  const [song, setSong] = useState(null)
-  const root = useRef(null)
-  const wrap = useRef(null)
-  const player = useRef(null)
-  const embed = useRef(null)
-  const picked = useRef(null) // the row just pressed, and where it was on screen
-
-  // a click into the SoundCloud player moves focus to its iframe: take that as
-  // "they're playing something" and hush everything else
   useEffect(() => {
-    const onBlur = () => {
-      if (document.activeElement !== embed.current) return
-      ambient.mute()
-      pauseYouTube(player.current)
-    }
-    window.addEventListener('blur', onBlur)
-    return () => window.removeEventListener('blur', onBlur)
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setNear(true)
+        seen.disconnect()
+      },
+      { root: frame.current.closest('.room-panel__body'), rootMargin: '300px 0px' }
+    )
+    seen.observe(frame.current)
+    return () => seen.disconnect()
   }, [])
 
-  const play = (next, row) => {
-    ambient.mute()
-    pauseSoundCloud(embed.current)
-    picked.current = { row, top: row.getBoundingClientRect().top }
-    setSong(next)
-  }
+  return (
+    <figure>
+      <div ref={frame} className="room-frame">
+        {near && (
+          <iframe
+            title={`${song.title} on YouTube`}
+            src={playerUrl(song)}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            // asks the player to report when it starts
+            onLoad={(e) => e.currentTarget.contentWindow?.postMessage('{"event":"listening"}', YT)}
+          />
+        )}
+      </div>
+      <figcaption>
+        <span className="room-row__name">{song.title}</span>
+        {song.credit && <span className="room-row__meta">{song.credit}</span>}
+      </figcaption>
+    </figure>
+  )
+}
 
-  // the first song puts the player in above the list: keep the pressed row where
-  // it was, or just below the player if that would cover it
-  useLayoutEffect(() => {
-    if (!picked.current) return
-    const { row, top } = picked.current
-    picked.current = null
-    const sticky = getComputedStyle(wrap.current).position === 'sticky'
-    root.current.style.setProperty('--player', sticky ? `${wrap.current.offsetHeight}px` : '0px')
-    root.current.parentElement.scrollTop += row.getBoundingClientRect().top - top
-    if (sticky) row.scrollIntoView({ block: 'nearest' })
-    else wrap.current.scrollIntoView({ block: 'nearest' })
-  }, [song])
+export default function MusicPanel() {
+  const root = useRef(null)
+
+  // One thing plays at a time. YouTube players say when they start; for any
+  // player, a click into it moves the focus to its iframe.
+  useEffect(() => {
+    const hushAllBut = (playing) => {
+      ambient.mute()
+      root.current?.querySelectorAll('iframe').forEach((f) => {
+        if (f.contentWindow === playing) return
+        if (f.src.startsWith(YT)) f.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', YT)
+        else f.contentWindow?.postMessage('{"method":"pause"}', 'https://w.soundcloud.com')
+      })
+    }
+    const onMessage = (e) => {
+      if (e.origin !== YT || typeof e.data !== 'string') return
+      try {
+        const { event, info } = JSON.parse(e.data)
+        if ((event === 'onStateChange' ? info : info?.playerState) === PLAYING) hushAllBut(e.source)
+      } catch {
+        // not a player message
+      }
+    }
+    const onBlur = () => {
+      const el = document.activeElement
+      if (el?.tagName === 'IFRAME' && root.current?.contains(el)) hushAllBut(el.contentWindow)
+    }
+    window.addEventListener('message', onMessage)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('message', onMessage)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [])
 
   const links = music.links.filter((l) => l.url)
 
   return (
-    <div ref={root} className="room-songs">
+    <div ref={root}>
       <p className="room-panel__lead">{music.tagline}</p>
-
-      {song && (
-        <div ref={wrap} className="room-player">
-          <div className="room-frame">
-            <iframe
-              key={song.url}
-              ref={player}
-              title={`${song.title} on YouTube`}
-              src={playerUrl(song)}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          </div>
-        </div>
-      )}
 
       {LISTS.map(({ title, songs }) => (
         <section key={title} className="room-panel__part">
           <h3 className="room-panel__sub">{title}</h3>
-          <ul className="room-list">
+          <div className="room-videos">
             {songs.map((s) => (
-              <li key={s.url}>
-                <button
-                  type="button"
-                  className="room-row room-row--link room-song"
-                  aria-current={song === s ? 'true' : undefined}
-                  onClick={(e) => play(s, e.currentTarget)}
-                >
-                  <span className="room-row__top">
-                    <span className="room-row__name">{s.title}</span>
-                    <span className="room-song__length">{s.length}</span>
-                  </span>
-                  {s.credit && <span className="room-row__meta">{s.credit}</span>}
-                </button>
-              </li>
+              <Song key={s.url} song={s} />
             ))}
-          </ul>
+          </div>
         </section>
       ))}
 
@@ -110,7 +112,6 @@ export default function MusicPanel() {
           <h3 className="room-panel__sub">On SoundCloud</h3>
           <div className="room-frame">
             <iframe
-              ref={embed}
               title="Gaurang's music on SoundCloud"
               src={music.embed}
               allow="encrypted-media *; autoplay"

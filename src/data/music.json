@@ -1,23 +1,23 @@
 {
-  "_readme": "To add a song, copy a line in 'originals' or 'covers' and change it: 'url' is its YouTube link, 'credit' is the small line under the title and may be empty. 'embed' is the SoundCloud player below the songs. Links with an empty url are hidden.",
+  "_readme": "To add a song, copy a line in 'originals' or 'covers' and change it: 'url' is its YouTube link, 'credit' is the small text after the title and may be empty. 'embed' is the SoundCloud player below the videos. Links with an empty url are hidden.",
   "tagline": "music made quietly, in between other things.",
   "originals": [
-    {"title": "Dancin'", "credit": "", "length": "2:25", "url": "https://www.youtube.com/watch?v=R9KrjHQtOLc"},
-    {"title": "Vyatha", "credit": "", "length": "1:38", "url": "https://www.youtube.com/watch?v=eVyA0BhVuWg"},
-    {"title": "Baji", "credit": "", "length": "1:43", "url": "https://www.youtube.com/watch?v=AK4dbT4oC4M"},
-    {"title": "Lights", "credit": "", "length": "2:25", "url": "https://www.youtube.com/watch?v=CylIZ3U5vg0"},
-    {"title": "Talaria", "credit": "with Pragya Patel", "length": "2:47", "url": "https://www.youtube.com/watch?v=wLhUKShNtNQ"},
-    {"title": "Cresh", "credit": "with Pragya Patel", "length": "2:34", "url": "https://www.youtube.com/watch?v=Mv1YsDEoiDI"},
-    {"title": "Lazy Feet", "credit": "with Pragya Patel", "length": "2:19", "url": "https://www.youtube.com/watch?v=EF0AyrlvXOg"},
-    {"title": "Knock Your Socks Off", "credit": "with Pragya Patel", "length": "2:54", "url": "https://www.youtube.com/watch?v=XieN0EjVoLE"}
+    {"title": "Dancin'", "credit": "", "url": "https://www.youtube.com/watch?v=R9KrjHQtOLc"},
+    {"title": "Vyatha", "credit": "", "url": "https://www.youtube.com/watch?v=eVyA0BhVuWg"},
+    {"title": "Baji", "credit": "", "url": "https://www.youtube.com/watch?v=AK4dbT4oC4M"},
+    {"title": "Lights", "credit": "", "url": "https://www.youtube.com/watch?v=CylIZ3U5vg0"},
+    {"title": "Talaria", "credit": "with Pragya Patel", "url": "https://www.youtube.com/watch?v=wLhUKShNtNQ"},
+    {"title": "Cresh", "credit": "with Pragya Patel", "url": "https://www.youtube.com/watch?v=Mv1YsDEoiDI"},
+    {"title": "Lazy Feet", "credit": "with Pragya Patel", "url": "https://www.youtube.com/watch?v=EF0AyrlvXOg"},
+    {"title": "Knock Your Socks Off", "credit": "with Pragya Patel", "url": "https://www.youtube.com/watch?v=XieN0EjVoLE"}
   ],
   "covers": [
-    {"title": "All I Need", "credit": "Jacob Collier", "length": "4:05", "url": "https://www.youtube.com/watch?v=TQ--UDBsfHk"},
-    {"title": "Levitating Things (mash-up)", "credit": "Stranger Things (C418 Remix) x Dua Lipa", "length": "4:01", "url": "https://www.youtube.com/watch?v=S4HrkC8K88c"},
-    {"title": "Die for You", "credit": "VALORANT, Grabbitz · with Pragya Patel", "length": "1:34", "url": "https://www.youtube.com/watch?v=klcFDDgkrk4"},
-    {"title": "Love Me Harder", "credit": "Ariana Grande and The Weeknd", "length": "4:14", "url": "https://www.youtube.com/watch?v=LbdbGxZQBz0"},
-    {"title": "Lover Boy (bass)", "credit": "Phum Viphurit · with Vinoba", "length": "2:05", "url": "https://www.youtube.com/watch?v=hnNHqY_7Viw"},
-    {"title": "Yeh Fitoor Mera (piano)", "credit": "", "length": "2:55", "url": "https://www.youtube.com/watch?v=EskfhSUZVmg"}
+    {"title": "All I Need", "credit": "Jacob Collier", "url": "https://www.youtube.com/watch?v=TQ--UDBsfHk"},
+    {"title": "Levitating Things (mash-up)", "credit": "Stranger Things (C418 Remix) x Dua Lipa", "url": "https://www.youtube.com/watch?v=S4HrkC8K88c"},
+    {"title": "Die for You", "credit": "VALORANT, Grabbitz · with Pragya Patel", "url": "https://www.youtube.com/watch?v=klcFDDgkrk4"},
+    {"title": "Love Me Harder", "credit": "Ariana Grande and The Weeknd", "url": "https://www.youtube.com/watch?v=LbdbGxZQBz0"},
+    {"title": "Lover Boy (bass)", "credit": "Phum Viphurit · with Vinoba", "url": "https://www.youtube.com/watch?v=hnNHqY_7Viw"},
+    {"title": "Yeh Fitoor Mera (piano)", "credit": "", "url": "https://www.youtube.com/watch?v=EskfhSUZVmg"}
   ],
   "embed": "https://w.soundcloud.com/player/?visual=true&url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F687628549&show_artwork=true",
   "links": [
