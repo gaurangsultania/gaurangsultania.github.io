@@ -12,6 +12,7 @@ import Music from '../components/Music'
 import Room, { RoomBar } from '../components/room/Room'
 import { getView, setView } from '../components/room/session'
 import { prefetchScene } from '../components/room/scene/config'
+import { asked } from '../components/room/scene/timeOfDay'
 import { useNotion } from '../hooks/useNotion'
 import { journey } from '../components/cosmic/journey'
 import { scrollToTarget, startSmoothScroll, stopSmoothScroll } from '../lib/smoothScroll'
@@ -19,14 +20,15 @@ import { scrollToTarget, startSmoothScroll, stopSmoothScroll } from '../lib/smoo
 // The site lives behind the door. Until it is opened the page ends at the
 // landing. Behind it is the room (or, for those who prefer, a plain list).
 // Coming back from a case study (location.state.section) or arriving on a
-// corner link (?corner=music) skips the walk with the door already open.
+// corner link (?corner=music) skips the walk with the door already open, and so
+// does asking for a time of day (?time=18:30).
 
 export default function Home() {
   const { projects, posts } = useNotion()
   const location = useLocation()
   const [params] = useSearchParams()
   // read once: later navigations (opening a corner) must not re-run the landing
-  const [returnTo] = useState(() => location.state?.section ?? (params.get('corner') || params.get('edit') ? 'room' : undefined))
+  const [returnTo] = useState(() => location.state?.section ?? (params.get('corner') || asked ? 'room' : undefined))
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [opened, setOpened] = useState(() => reduced || !!returnTo)
   const [entered, setEntered] = useState(false)

@@ -11,7 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "room:preview": "node blender/scripts/run.mjs preview",
-    "room:render": "node blender/scripts/run.mjs"
+    "room:render": "node blender/scripts/run.mjs",
+    "room:export": "node blender/scripts/run.mjs export"
   },
   "dependencies": {
     "@notionhq/client": "^2.2.15",

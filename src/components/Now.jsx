@@ -18,7 +18,7 @@ function useReveal(ref) {
 const WORKING_ON = 'building this portfolio and a few product ideas in parallel'
 
 // NOW_LISTENING
-const LISTENING_TO = 'Nils Frahm — All Melody'
+export const LISTENING_TO = '“the precipice” by Jessie Mazin'
 
 // NOW_THINKING
 const THINKING_ABOUT = 'how interfaces shape the questions we think to ask'

@@ -70,7 +70,7 @@ function CasePage({ slug, light, children }) {
       aria-labelledby="case-title"
     >
       <div className="case-scene" aria-hidden="true">
-        <img src={`${import.meta.env.BASE_URL}room/art/room.webp`} alt="" width="1672" height="941" />
+        <img src={`${import.meta.env.BASE_URL}room/art/night-2560.webp`} alt="" width="2560" height="1440" />
       </div>
       {children}
     </main>

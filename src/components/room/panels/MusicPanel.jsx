@@ -3,6 +3,7 @@ import music from '../../../data/music.json'
 import { Glass } from '../../glass/LiquidGlass'
 import { ambient } from '../../cosmic/audio'
 import { toEmbedUrl } from '../../VideoEmbed'
+import { LISTENING_TO } from '../../Now'
 
 const LISTS = [
   { title: 'Originals', songs: music.originals },
@@ -95,6 +96,10 @@ export default function MusicPanel() {
   return (
     <div ref={root}>
       <p className="room-panel__lead">{music.tagline}</p>
+      <p className="room-listening">
+        <span className="room-listening__bars" aria-hidden="true"><i /><i /><i /></span>
+        <span>Listening to {LISTENING_TO}</span>
+      </p>
 
       {LISTS.map(({ title, songs }) => (
         <section key={title} className="room-panel__part">
