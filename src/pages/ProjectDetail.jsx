@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { backToWork } from '../components/room/session'
 import VideoEmbed from '../components/VideoEmbed'
-import PDFViewer from '../components/PDFViewer'
+import DeckViewer from '../components/DeckViewer'
 import { Glass } from '../components/glass/LiquidGlass'
 import { cats, lightFor, nextProject, sortedProjects } from '../lib/projects'
 import './project-detail.css'
@@ -27,6 +27,16 @@ const mdComponents = {
     <div className="case-table" role="region" aria-label="Table" tabIndex={0}>
       <table>{children}</table>
     </div>
+  ),
+  // the importer writes a Notion video block as ![video](url)
+  p: ({ node, children }) => {
+    const [only, ...rest] = node.children
+    const video = !rest.length && only?.tagName === 'img' && only.properties.alt === 'video'
+    return video ? <VideoEmbed url={only.properties.src} /> : <p>{children}</p>
+  },
+  // the importer writes /assets/…, which must follow wherever the site is served
+  img: ({ src, alt }) => (
+    <img src={src?.replace(/^\/(?!\/)/, import.meta.env.BASE_URL)} alt={alt} loading="lazy" />
   ),
   a: ({ href, children }) => (
     <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
@@ -94,6 +104,8 @@ export default function ProjectDetail() {
 
   const caseStudy = getCaseStudy(slug)
   const next = nextProject(slug)
+  const linksToPdf = isPdf(project.link ?? '')
+  const deck = project.attachmentURL || (linksToPdf && project.link)
 
   return (
     <CasePage slug={slug} light={lightFor(project)}>
@@ -102,12 +114,18 @@ export default function ProjectDetail() {
         <p className="case-label">{cats(project).join(' · ')}</p>
         <h1 id="case-title" className="case-title">{project.name}</h1>
         <p className="case-tagline">{project.tagline}</p>
-        {project.link && (
+        {project.link && !linksToPdf && (
           <Glass as="a" href={project.link} target="_blank" rel="noopener noreferrer">
-            {isPdf(project.link) ? 'Open the PDF' : 'Try the prototype'} ↗
+            Try the prototype ↗
           </Glass>
         )}
       </header>
+
+      {deck && (
+        <section className="case-deck-wrap" aria-label="Deck">
+          <DeckViewer url={deck} />
+        </section>
+      )}
 
       <div className="case-body content-wrap">
         {project.videoURL && (
@@ -134,12 +152,6 @@ export default function ProjectDetail() {
           </div>
         )}
 
-        {project.attachmentURL && (
-          <section>
-            <h2 className="case-label">Attachment</h2>
-            <PDFViewer url={project.attachmentURL} />
-          </section>
-        )}
       </div>
 
       <footer className="case-foot content-wrap">

@@ -448,6 +448,15 @@ html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
   border-radius: 10px;
 }
 .room-frame iframe { display: block; width: 100%; height: 166px; border: 0; }
+
+/* songs: each one a YouTube player, full width, its name underneath */
+.room-panel__lead + .room-panel__part:has(.room-videos) { margin-top: 24px; }
+.room-videos { display: grid; gap: 26px; margin-top: 16px; }
+.room-videos .room-frame { margin-top: 0; aspect-ratio: 16 / 9; }
+.room-videos iframe { height: 100%; }
+.room-videos figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 10px; }
+.room-videos .room-row__meta { margin-top: 0; }
+
 .room-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
 .room-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 14px; }
