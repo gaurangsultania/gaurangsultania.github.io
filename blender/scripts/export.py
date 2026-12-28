@@ -24,11 +24,11 @@ CORNERS = [
     ('Reading', 'reading', 'Reading', "books I've read", 'Bed'),
     ('Music', 'music', 'Music', 'made at this desk', 'Music_Monitor'),
     ('Product', 'product', 'Product', 'case studies', 'Monitor'),
-    ('Technology', 'tech', 'Technology', 'things I built', 'Tech_Laptop'),
+    ('Technology', 'tech', 'Technology & Games', 'things I built', 'Tech_Laptop'),
 ]
 GLASS = 6
 STEP = 36  # each number is multiplied by this, so the map can be looked at
-VIEWS = [('Camera_Wide', 'scene.json', '', 3840, 2160, 1920), ('Camera_Tall', 'scene.portrait.json', '-tall', 1440, 2880, 960)]
+VIEWS = [('Camera_Wide', 'scene.json', '', 3840, 2160, 1920), ('Camera_Tall', 'scene.portrait.json', '-tall', 1920, 3840, 960)]
 SCREENS = [('Music_Monitor', 'Monitor_Screen', 'meters'), ('Tech_Laptop', 'Laptop_Screen', 'caret'), ('Smart_Display', 'Display_Screen', 'clock')]
 # lights that move: object or lamp, reach in metres, colour, how they move, and how strongly by day, at sunset and at night
 GLOWS = [
@@ -41,6 +41,10 @@ GLOWS = [
     ('Laptop_Glow_Night', .6, '#3d6dff', 'screen', (.01, .04, .07)),
     ('Music_Monitor_Glow_Night', .6, '#9fc3c0', 'screen', (.01, .04, .06)),
 ]
+
+# things that hang and sway: object, and how far its lower end moves (as a share of the picture's width).
+# Their areas mustn't overlap. The creeper on the rod hangs in front of Curtain_R and moves with it.
+SWAYS = [('Curtain_L', .0012), ('Curtain_R', .0012), ('Plant_Shelf', .0007)]
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(os.path.dirname(HERE), 'room.blend'))
 scene = bpy.data.scenes['Night']
@@ -185,10 +189,12 @@ for cam_name, file, suffix, W, H, w in VIEWS:
         p = bpy.data.objects[name].matrix_world.translation
         glows.append({'at': [round(v) for v in project(p)], 'r': round(reach * f * W / -(inv @ p).z), 'color': colour, 'mode': mode, 'power': list(power)})
     curtains = []
-    for name in ('Curtain_L', 'Curtain_R'):
+    for name, sway in SWAYS:
+        if name not in boxes:
+            continue
         lo, hi = boxes[name]
         a, b = project((lo[0], lo[1], hi[2])), project((hi[0], lo[1], lo[2]))
-        curtains.append({'box': [round(v) for v in (a[0], a[1], b[0], b[1])], 'pivot': [round((a[0] + b[0]) / 2), round(a[1])], 'reach': round(b[1] - a[1]), 'amp': round(W * .0012, 1), 'speed': .42, 'phase': len(curtains) * 1.7})
+        curtains.append({'box': [round(v) for v in (a[0], a[1], b[0], b[1])], 'pivot': [round((a[0] + b[0]) / 2), round(a[1])], 'reach': round(b[1] - a[1]), 'amp': round(W * sway, 1), 'speed': .42, 'phase': len(curtains) * 1.7})
     art = lambda t: f'room/art/{t}{suffix}.webp'
     out = {
         '_readme': 'Written by blender/scripts/export.py (npm run room:export). Positions are pixels in the picture. The three numbers in "power" are day, sunset and night.',

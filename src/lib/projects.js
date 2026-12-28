@@ -4,7 +4,7 @@ import projects from '../data/projects.json'
 // painting casts. Shared by the Work panel and the case study pages.
 
 export const PRODUCT_TAGS = ['Strategy', 'UX', 'Teardown']
-export const TECH_TAGS = ['Prototype', 'Vibe-Coding']
+export const TECH_TAGS = ['Prototype', 'Vibe-Coding', 'Game']
 
 export const LIGHTS = {
   product: '#7fa0ff', // the blue monitor

@@ -8,7 +8,7 @@ const links = [
   { label: 'Writing', id: 'writing' },
   { label: 'Music',   id: 'music' },
   { label: 'Now',     id: 'now' },
-  { label: 'Contact', id: 'contact' },
+  { label: 'About',   id: 'contact' },
 ]
 
 // Section links scroll in place — a bare "#work" href would be read by the

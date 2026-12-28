@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react'
+import { LANDING_LINE } from './cosmic/line'
 
 // ─── Canvas config ─────────────────────────────────────────────────────────────
 const PARTICLE_COUNT = 62
@@ -133,6 +134,12 @@ export default function Hero() {
           style={{ fontSize: '33px', opacity: 0.85, letterSpacing: '0.01em', lineHeight: 1.4 }}
         >
           things worth making take time to notice
+        </p>
+        <p
+          className="font-serif italic text-stone text-center px-6 mt-6"
+          style={{ fontSize: 'clamp(16px, 2vw, 20px)', textWrap: 'balance' }}
+        >
+          {LANDING_LINE}
         </p>
 
         {/* Scroll direction — not a button, just a signal */}

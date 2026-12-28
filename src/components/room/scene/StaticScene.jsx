@@ -17,16 +17,29 @@ export default function StaticScene({ scene, onOpen }) {
   const tall = scene.id === 'tall'
   const letter = W * (tall ? 0.0076 : 0.0072) // the label is mono, so counting letters sizes its plate
 
-  const edge = W * 0.02 // a cover crop trims the sides
   const band = H * TALL_BAND
   const top = H * TALL_CENTER - band / 2
   const boxRef = useRef(null)
+  // a window squarer than the wide picture crops its sides: names stay inside what shows
+  const [cropped, setCropped] = useState(0)
+  const edge = W * 0.02 + cropped
 
   // start in the middle of the room
   useLayoutEffect(() => {
     const el = boxRef.current
     el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
   }, [scene])
+
+  useLayoutEffect(() => {
+    if (tall) return setCropped(0)
+    const measure = () => {
+      const { clientWidth, clientHeight } = boxRef.current
+      setCropped(Math.max(0, (W - (H * clientWidth) / clientHeight) / 2))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [tall, W, H])
 
   return (
     <div ref={boxRef} className="room-static-box">

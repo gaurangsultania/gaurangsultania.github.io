@@ -11,7 +11,7 @@ const TABS = [
     tags: PRODUCT_TAGS,
     blurb: 'Strategy, UX and teardowns: how I think about problems before anything gets built.',
   },
-  { id: 'tech', label: 'Technology', tags: TECH_TAGS, blurb: 'Prototypes and things I vibe-coded into existence.' },
+  { id: 'tech', label: 'Tech & Games', tags: TECH_TAGS, blurb: 'Prototypes and things I vibe-coded into existence.' },
   { id: 'work', label: 'All work', tags: null, blurb: 'Everything, in one place.' },
 ]
 

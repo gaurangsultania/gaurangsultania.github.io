@@ -24,19 +24,23 @@ import './room.css'
 
 const PANELS = {
   product: { title: 'Product', kicker: 'the desk', Body: WorkPanel },
-  tech: { title: 'Technology', kicker: 'the workbench', Body: WorkPanel },
+  tech: { title: 'Technology & Games', kicker: 'the workbench', Body: WorkPanel },
   work: { title: 'Work', kicker: 'everything I have made', Body: WorkPanel },
   music: { title: 'Music', kicker: 'the studio corner', Body: MusicPanel },
   reading: { title: 'Reading', kicker: 'the nook', Body: ReadingPanel },
   photos: { title: 'Photos', kicker: 'the pinboard', Body: PhotosPanel },
-  contact: { title: 'Say hello', kicker: 'the mailbox', Body: ContactPanel },
+  contact: { title: 'About', kicker: 'who lives here', Body: ContactPanel },
 }
+// the address says ?corner=about; ?corner=contact, its old name, still works
+const ALIASES = { about: 'contact' }
 
 export function useCorner() {
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const corner = PANELS[params.get('corner')] ? params.get('corner') : null
+  const asked = params.get('corner')
+  const id = ALIASES[asked] ?? asked
+  const corner = PANELS[id] ? id : null
 
   const open = useCallback(
     (id) => setParams({ corner: id }, { state: { fromRoom: true }, preventScrollReset: true }),
@@ -153,7 +157,7 @@ export function RoomBar({ onListView }) {
       </Glass>
       <div className="room-bar__right">
         <Glass size="sm" className="room-glass" onClick={() => open('work')}>Work</Glass>
-        <Glass size="sm" className="room-glass" onClick={() => open('contact')}>Contact</Glass>
+        <Glass size="sm" className="room-glass" onClick={() => open('about')}>About</Glass>
         <Glass size="sm" className="room-glass" onClick={onListView} aria-label="List view">
           <span aria-hidden="true">☰</span>
           <span className="room-bar__wide">List view</span>

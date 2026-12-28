@@ -5,6 +5,7 @@
 // No subscribe CTA. No playlist grid.
 
 import { useEffect, useRef } from 'react'
+import music from '../data/music.json'
 import { ambient } from './cosmic/audio'
 
 /* eslint-disable no-unreachable */
@@ -35,8 +36,7 @@ export default function Music() {
           className="font-mono text-stone"
           style={{ fontSize: '13px', lineHeight: 1.7, marginBottom: '2rem' }}
         >
-          {/* placeholder description line — edit this when going live */}
-          music made quietly, in between other things.
+          {music.tagline}
         </p>
 
         {/* SoundCloud / Spotify iframe — swap src when ready */}

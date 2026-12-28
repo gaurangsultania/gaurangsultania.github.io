@@ -1,6 +1,6 @@
 {
   "_readme": "To add a song, copy a line in 'originals' or 'covers' and change it: 'url' is its YouTube link, 'credit' is the small text after the title and may be empty. 'embed' is the SoundCloud player below the videos. Links with an empty url are hidden.",
-  "tagline": "music made quietly, in between other things.",
+  "tagline": "Songs I've made, and a few covers.",
   "originals": [
     {"title": "Dancin'", "credit": "", "url": "https://www.youtube.com/watch?v=R9KrjHQtOLc"},
     {"title": "Vyatha", "credit": "", "url": "https://www.youtube.com/watch?v=eVyA0BhVuWg"},

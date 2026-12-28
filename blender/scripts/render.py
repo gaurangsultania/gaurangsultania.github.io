@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 preview = 'preview' in args
-SHAPES = {'wide': (3840, 2160, 'Camera_Wide'), 'tall': (1440, 2880, 'Camera_Tall')}
+SHAPES = {'wide': (3840, 2160, 'Camera_Wide'), 'tall': (1920, 3840, 'Camera_Tall')}
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(ROOT, 'room.blend'))
 times = ['Day', 'Sunset', 'Night']

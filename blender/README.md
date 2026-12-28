@@ -25,7 +25,7 @@ The website fades between the three pictures, so keep the cameras the same in al
 
 ## Changing things
 
-- **Move something:** open `room.blend`, select it, move it, save. Objects are grouped by corner: Music, Photos, Reading, Product, Technology.
+- **Move something:** open `room.blend`, select it, move it, save. Objects are grouped by corner: Music, Photos, Reading, Product and Technology (Technology & Games on the site). Clicking anything in a group opens that corner. Things in Extras, like the plants, aren't clickable.
 - **Change an object itself:** open its file in `assets/`, edit, save. `room.blend` picks it up the next time it opens. The gaming chair and the speaker are each used twice.
 - **Change a screen or poster:** replace the picture in `surfaces/`, keeping its name and shape.
 - **Swap a photo on the wall:** replace its file in `surfaces/photos/`, keeping its name and shape. The website's Photos panel uses its own copies, in `public/room/photos/`, with captions in `src/data/photos.json`.

@@ -6,6 +6,7 @@ import Scene from './Scene'
 import { attachInteraction } from './interaction'
 import { journey } from './journey'
 import Hero from '../Hero'
+import { LANDING_LINE } from './line'
 import SoundToggle from './SoundToggle'
 import { ambient } from './audio'
 import { Glass } from '../glass/LiquidGlass'
@@ -33,7 +34,7 @@ export function resetJourney(opened) {
   journey.opened = opened
 }
 
-export default function CosmicLanding({ opened, onOpen, onEntered, reduced }) {
+export default function CosmicLanding({ opened, entered, onOpen, onEntered, reduced }) {
   const wrapRef = useRef(null)
   const flashRef = useRef(null)
   const introRef = useRef(null)
@@ -194,8 +195,12 @@ export default function CosmicLanding({ opened, onOpen, onEntered, reduced }) {
             >
               Gaurang Sultania
             </h1>
-            <p className="font-serif italic text-stone mt-6 text-center" style={{ fontSize: 'clamp(16px, 2vw, 20px)' }}>
-              follow the stars to the door
+            {/* one line tall however it wraps, so on phones the name keeps its place */}
+            <p
+              className="font-serif italic text-stone mt-6 text-center"
+              style={{ fontSize: 'clamp(16px, 2vw, 20px)', height: '1.5em', textWrap: 'balance' }}
+            >
+              {LANDING_LINE}
             </p>
           </div>
 
@@ -240,7 +245,7 @@ export default function CosmicLanding({ opened, onOpen, onEntered, reduced }) {
       {/* the light and the sound switch — portalled so they sit above the navbar */}
       {createPortal(
         <>
-          <SoundToggle />
+          <SoundToggle onLanding={!entered} />
           <div
             ref={flashRef}
             className="fixed inset-0 z-[60] pointer-events-none"

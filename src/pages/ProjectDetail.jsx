@@ -105,6 +105,7 @@ export default function ProjectDetail() {
   const caseStudy = getCaseStudy(slug)
   const next = nextProject(slug)
   const linksToPdf = isPdf(project.link ?? '')
+  const isGame = cats(project).includes('Game')
   const deck = project.attachmentURL || (linksToPdf && project.link)
 
   return (
@@ -115,8 +116,8 @@ export default function ProjectDetail() {
         <h1 id="case-title" className="case-title">{project.name}</h1>
         <p className="case-tagline">{project.tagline}</p>
         {project.link && !linksToPdf && (
-          <Glass as="a" href={project.link} target="_blank" rel="noopener noreferrer">
-            Try the prototype ↗
+          <Glass as="a" size={isGame ? 'lg' : 'md'} href={project.link} target="_blank" rel="noopener noreferrer">
+            {isGame ? 'Play the game' : 'Try the prototype'} ↗
           </Glass>
         )}
       </header>
