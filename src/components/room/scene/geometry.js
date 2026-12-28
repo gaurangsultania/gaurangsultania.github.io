@@ -1,5 +1,5 @@
-// Shared maths for the painted room: where the painting sits on screen,
-// polygons, and mapping HTML onto screens in the painting.
+// Shared maths for the room: where the picture sits on screen, and mapping HTML
+// onto screens in it.
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 export const OVERSCAN = 1.03 // a sliver of slack so parallax never shows an edge
@@ -9,6 +9,13 @@ export function extent(w, h, aspect, s = 1) {
   const V = w / Math.max(1, h)
   return [Math.min(1, V / aspect) / (s * OVERSCAN), Math.min(1, aspect / V) / (s * OVERSCAN)]
 }
+
+// The upright picture is shown closer than it needs to be: this much of its
+// height fills the window, and the rest of the room is a sideways swipe away.
+export const TALL_BAND = 0.44
+export const TALL_CENTER = 0.43
+export const homeZoom = (w, h, scene) =>
+  scene.id === 'tall' ? Math.max(1, extent(w, h, scene.aspect)[1] / TALL_BAND) : 1
 
 export function clampCenter([cx, cy], [ex, ey]) {
   return [clamp(cx, ex / 2, 1 - ex / 2), clamp(cy, ey / 2, 1 - ey / 2)]
@@ -26,16 +33,6 @@ export function screenToUv([x, y], { w, h, center, ext }) {
 export function parallaxOffset(depth, { pointer, focus, strength, aspect }) {
   const k = (depth - focus) * strength
   return [pointer[0] * k, pointer[1] * k * aspect]
-}
-
-export function pointInPoly([x, y], poly) {
-  let inside = false
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i]
-    const [xj, yj] = poly[j]
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
-  }
-  return inside
 }
 
 export function bounds(poly) {
@@ -77,33 +74,7 @@ export function quadToMatrix3d(w, h, quad) {
   return `matrix3d(${m.map((v) => +v.toFixed(8)).join(',')})`
 }
 
-// rasterise polygons into a mask canvas (r = sharp, g = soft halo)
-export function drawMask(canvas, polys, { halo = 0 } = {}) {
-  const ctx = canvas.getContext('2d')
-  const { width: W, height: H } = canvas
-  ctx.globalCompositeOperation = 'source-over'
-  ctx.fillStyle = '#000'
-  ctx.fillRect(0, 0, W, H)
-  const path = (poly) => {
-    ctx.beginPath()
-    poly.forEach(([x, y], i) => (i ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)))
-    ctx.closePath()
-  }
-  if (halo) {
-    ctx.filter = `blur(${halo}px)`
-    ctx.fillStyle = '#00ff00'
-    ctx.lineWidth = halo * 1.6
-    ctx.strokeStyle = '#00ff00'
-    for (const p of polys) { path(p); ctx.fill(); ctx.stroke() }
-    ctx.filter = 'none'
-    ctx.globalCompositeOperation = 'lighter'
-  }
-  ctx.fillStyle = '#ff0000'
-  for (const p of polys) { path(p); ctx.fill() }
-  ctx.globalCompositeOperation = 'source-over'
-}
-
-// a soft-edged mask (r channel) for regions such as swaying plants
+// a soft-edged mask (r channel) for regions that sway
 export function drawSoft(canvas, polys, feather = 8) {
   const ctx = canvas.getContext('2d')
   const { width: W, height: H } = canvas

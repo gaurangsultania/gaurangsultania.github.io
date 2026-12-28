@@ -1,0 +1,74 @@
+# The room
+
+The 3D room behind the door, made in **Blender 5.2 LTS**. Open `room.blend`.
+
+| Folder | What's in it |
+|---|---|
+| `room.blend` | the room: walls, window, lights, camera, and where everything stands |
+| `assets/` | one file per object (`bass.blend`, `bed.blend`, `speaker.blend`…) |
+| `surfaces/` | pictures shown on things: posters, screens and, in `photos/`, the photo wall |
+| `textures/` | wood, plaster and fabric |
+| `scripts/` | renders the pictures and tells the website where things are |
+| `ASSETS.md` | where downloaded files came from |
+
+## Day, sunset and night
+
+The file holds three scenes: `Day`, `Sunset` and `Night`. Switch between them with the scene menu at the top right of Blender.
+
+They share the same furniture, so **moving something in one moves it in all three**. Each has its own:
+
+- `Lights_Day`, `Lights_Sunset`, `Lights_Night`: the sun or street signs, the lamps, and the glow of the screens
+- `Outside_Day`, `Outside_Sunset`, `Outside_Night`: the city
+- exposure, and two numbers in Scene Properties → Custom Properties: `lamps` and `screens`, which set how brightly the bulbs and screens themselves shine (0 is off)
+
+The website fades between the three pictures, so keep the cameras the same in all of them. There are two: `Camera_Wide` for computers and `Camera_Tall` for phones. To look through the other one, select it and press Ctrl + Numpad 0.
+
+## Changing things
+
+- **Move something:** open `room.blend`, select it, move it, save. Objects are grouped by corner: Music, Photos, Reading, Product, Technology.
+- **Change an object itself:** open its file in `assets/`, edit, save. `room.blend` picks it up the next time it opens. The gaming chair and the speaker are each used twice.
+- **Change a screen or poster:** replace the picture in `surfaces/`, keeping its name and shape.
+- **Swap a photo on the wall:** replace its file in `surfaces/photos/`, keeping its name and shape. The website's Photos panel uses its own copies, in `public/room/photos/`, with captions in `src/data/photos.json`.
+- **Change the night colours:** `Sign_Light_Night` and `Street_Light_Night` are the coral and teal light falling into the room.
+- **Change the sun:** `Sun_Day` and `Sun_Sunset`. Rotating one moves its light and shadows across the room; Angle sets how soft the shadow edges are.
+- **Change the rug:** its colour is the `Rug_Pile` material; its thickness is the `Pile` modifier on `Rug`.
+- **Change the brightness:** Render Properties → Color Management → Exposure, for each scene.
+- **The painted look:** the `Painted_Finish` node groups in the Compositor, one for each scene.
+
+`room.blend` is the master. Nothing regenerates it, so your changes are never overwritten.
+
+## Rendering
+
+```bash
+npm run room:preview
+```
+
+A quick look at all three, saved as `blender/preview-day.png`, `preview-sunset.png` and `preview-night.png`. For just one:
+
+```bash
+npm run room:preview -- sunset
+```
+
+And for the upright picture that phones get:
+
+```bash
+npm run room:preview -- sunset tall
+```
+
+If Blender isn't found, set `BLENDER` to its full path.
+
+## Putting your changes on the website
+
+First, the six full pictures. This is slow without a good graphics card. They are saved as `blender/room-day.png`, `blender/room-day-tall.png` and so on.
+
+```bash
+npm run room:render
+```
+
+Then this makes them small enough for the web and works out the click areas again, so they always match the picture. It takes under a minute.
+
+```bash
+npm run room:export
+```
+
+Look at the result with `npm run dev`. Adding `?time=18:30` to the address shows any time of day. Then commit and push.

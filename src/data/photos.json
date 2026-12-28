@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "file": "lonavala.webp",
+    "caption": "Hills of Lonavala",
+    "width": 1600,
+    "height": 1200
+  },
+  {
+    "file": "koh-samui.webp",
+    "caption": "Koh Samui islands",
+    "width": 1600,
+    "height": 1200
+  },
+  {
+    "file": "isb.webp",
+    "caption": "ISB",
+    "width": 1200,
+    "height": 1600
+  },
+  {
+    "file": "bengaluru.webp",
+    "caption": "Bengaluru",
+    "width": 1200,
+    "height": 1600
+  },
+  {
+    "files": [
+      "tower-to-the-moon-1.webp",
+      "tower-to-the-moon-2.webp"
+    ],
+    "caption": "Tower to the Moon",
+    "place": "Buddhavanam",
+    "width": 740,
+    "height": 1600
+  },
+  {
+    "file": "iit-kanpur.webp",
+    "caption": "IIT Kanpur",
+    "width": 1600,
+    "height": 1200
+  }
+]

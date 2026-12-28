@@ -7,13 +7,13 @@ export const PRODUCT_TAGS = ['Strategy', 'UX', 'Teardown']
 export const TECH_TAGS = ['Prototype', 'Vibe-Coding']
 
 export const LIGHTS = {
-  product: '#a78bf0', // the monitor
-  work: '#a78bf0',
-  tech: '#8c9bf5', // the window at dusk
-  music: '#f0b266', // the lamp
-  reading: '#f0b266',
-  photos: '#f7cf86', // the string lights
-  contact: '#e58a9c', // the sunset
+  product: '#7fa0ff', // the blue monitor
+  work: '#7fa0ff',
+  tech: '#a596ff', // the laptop beside it
+  music: '#f2b36b', // the lamp over the keys
+  reading: '#ff9478', // the coral sign on the bedding
+  photos: '#f4cd8c', // the light over the frames
+  contact: '#5cc9d2', // the teal sign outside
 }
 
 export const cats = (p) => (Array.isArray(p.category) ? p.category : [p.category]).filter(Boolean)

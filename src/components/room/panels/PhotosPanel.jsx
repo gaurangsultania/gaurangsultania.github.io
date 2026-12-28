@@ -9,9 +9,18 @@ export default function PhotosPanel() {
       ) : (
         <div className="room-photos">
           {photos.map((p) => (
-            <figure key={p.file}>
-              <img src={`${import.meta.env.BASE_URL}room/photos/${p.file}`} alt={p.caption || 'Photo by Gaurang'} loading="lazy" />
-              {p.caption && <figcaption>{p.caption}</figcaption>}
+            <figure key={p.caption} className={p.width > p.height ? 'is-wide' : p.files ? 'is-pair' : undefined}>
+              {(p.files ?? [p.file]).map((file, i, all) => (
+                <img
+                  key={file}
+                  src={`${import.meta.env.BASE_URL}room/photos/${file}`}
+                  alt={all.length > 1 ? `${p.caption}, ${i + 1} of ${all.length}` : p.caption}
+                  width={p.width}
+                  height={p.height}
+                  loading="lazy"
+                />
+              ))}
+              <figcaption>{[p.caption, p.place].filter(Boolean).join(', ')}</figcaption>
             </figure>
           ))}
         </div>

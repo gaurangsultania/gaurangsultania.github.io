@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import RoomScene, { panelSide } from './scene/RoomScene'
-import StaticScene, { SceneEditor } from './scene/StaticScene'
+import StaticScene from './scene/StaticScene'
+import { pickScene } from './scene/config'
+import TimeSwitch from './TimeSwitch'
 import Panel from './panels/Panel'
 import WorkPanel from './panels/WorkPanel'
 import MusicPanel from './panels/MusicPanel'
@@ -15,10 +17,10 @@ import { LIGHTS } from '../../lib/projects'
 import { scrollToTarget } from '../../lib/smoothScroll'
 import './room.css'
 
-// The world behind the door: a painted lo-fi room you stand in. Objects in
-// it open panels; the open corner lives in the URL (?corner=music) so it's
-// linkable and the browser's Back button closes it. ?edit=1 opens the
-// scene editor for tracing hotspots on a new painting.
+// The world behind the door: a room you stand in, built in Blender (see
+// blender/README.md) and lit by the visitor's own time of day. Objects in it
+// open panels; the open corner lives in the URL (?corner=music) so it's linkable
+// and the browser's Back button closes it. ?time=18:30 shows any other moment.
 
 const PANELS = {
   product: { title: 'Product', kicker: 'the desk', Body: WorkPanel },
@@ -55,8 +57,7 @@ export function useCorner() {
 
 export default function Room() {
   const { corner, open, swap, close } = useCorner()
-  const [params] = useSearchParams()
-  const editing = import.meta.env.DEV && params.get('edit') === '1'
+  const [scene, setScene] = useState(pickScene)
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [noGL, setNoGL] = useState(false)
   const [inView, setInView] = useState(true)
@@ -91,27 +92,29 @@ export default function Room() {
     }
   }, [])
 
+  // turning a phone or tablet swaps the upright view for the wide one
+  useEffect(() => {
+    const onResize = () => setScene(pickScene())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
   const onFail = useCallback(() => setNoGL(true), [])
   const panel = corner && PANELS[corner]
   const live = !reduced && !noGL
 
   return (
     <section id="room" ref={sectionRef} className="room-section" aria-label="Gaurang's room">
-      {editing ? (
-        <SceneEditor />
-      ) : live ? (
-        <RoomScene corner={corner} running={inView && !tabHidden} onOpen={open} onFail={onFail} />
+      {live ? (
+        <RoomScene key={scene.id} scene={scene} corner={corner} running={inView && !tabHidden} onOpen={open} onFail={onFail} />
       ) : (
-        <StaticScene onOpen={open} />
+        <StaticScene scene={scene} onOpen={open} />
       )}
-      {!editing && (
-        <p className={`room-hint${corner ? ' is-away' : ''}`}>
-          <span className="room-hint--wide">Look around. The things in my room open up.</span>
-          <span className="room-hint--narrow">
-            {live ? 'Drag to look around · tap the sparkles' : 'Swipe to look around · tap a name'}
-          </span>
-        </p>
-      )}
+      <p className={`room-hint${corner ? ' is-away' : ''}`}>
+        <span className="room-hint--wide">Look around. The things in my room open up.</span>
+        <span className="room-hint--narrow">Swipe to look around, tap to open</span>
+      </p>
+      <TimeSwitch scene={scene} still={!live} away={!!corner} />
 
       {createPortal(
         <AnimatePresence>
