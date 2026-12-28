@@ -6,7 +6,7 @@ import { sky, mixAt, blend } from './timeOfDay'
 import { vertex, fragment, MAX_GLOWS, MAX_SWAYS } from './shader'
 import {
   clamp, extent, clampCenter, uvToScreen, screenToUv, parallaxOffset,
-  bounds, quadToMatrix3d, drawSoft,
+  bounds, quadToMatrix3d, drawSoft, homeZoom, TALL_CENTER,
 } from './geometry'
 import { SCREENS, SCREEN_W, SCREEN_H } from './Screens'
 
@@ -169,15 +169,18 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   const canvasRef = useRef(null)
   const tagRefs = useRef({})
   const screenRefs = useRef([])
+  const lookRefs = useRef([])
   const [hover, setHover] = useState(null)
   const [ready, setReady] = useState(false)
   const [touch] = useState(() => window.matchMedia('(hover: none)').matches)
 
   // everything the frame loop touches lives here, outside React
   const S = useRef({
-    // on a tablet held upright the middle of the room matters more than the floor
-    home: scene.id === 'tall' ? 0.43 : 0.5,
-    view: { cx: 0.5, cy: scene.id === 'tall' ? 0.43 : 0.5, s: 1 },
+    // the upright view looks at the furniture, not the floor
+    home: scene.id === 'tall' ? TALL_CENTER : 0.5,
+    view: { cx: 0.5, cy: scene.id === 'tall' ? TALL_CENTER : 0.5, s: 1 },
+    fling: 0, // how fast a swipe is still carrying the view, uv per second
+    sides: [null, null], // the nearest object out of sight on the left and right
     phase: sky.phase(), // the light on screen; waits for its pictures to load
     pointer: [0, 0],
     pointerT: [0, 0],
@@ -209,7 +212,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     }
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace
     const isSmall = Math.min(window.innerWidth, window.innerHeight) < 700
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmall ? 1.25 : 1.5))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmall ? 1.75 : 1.5))
 
     const empty = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1)
     empty.needsUpdate = true
@@ -285,6 +288,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       if (!el) return
       S.w = el.clientWidth
       S.h = el.clientHeight
+      if (!S.corner && !gsap.isTweening(S.view)) S.view.s = homeZoom(S.w, S.h, scene)
       renderer.setSize(S.w, S.h, false)
       const pr = renderer.getPixelRatio()
       uniforms.uRes.value.set(S.w * pr, S.h * pr)
@@ -363,6 +367,12 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       const ext = extent(S.w, S.h, scene.aspect, S.view.s)
       // in a squarish window the sides are cut off: the mouse looks over to them
       if (!touch && !S.corner && !gsap.isTweening(S.view)) S.view.cx = 0.5 + (S.pointer[0] * (1 - ext[0])) / 2
+      // a swipe carries on a little after the finger lifts
+      if (S.fling && !S.drag && !S.corner) {
+        const to = S.view.cx + S.fling * dt
+        S.view.cx = clampCenter([to, S.view.cy], ext)[0]
+        S.fling = S.view.cx === to && Math.abs(S.fling) > 0.01 ? S.fling * Math.exp(-dt * 4.5) : 0
+      }
       const center = clampCenter([S.view.cx, S.view.cy], ext)
       paint(dt)
       uniforms.uTime.value = t
@@ -374,6 +384,8 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       // keep the HTML glued to the painting
       const map = { w: S.w, h: S.h, center, ext }
       const pp = { pointer: S.pointer, focus: scene.focus, strength: scene.strength, aspect: scene.aspect }
+      const sides = [null, null]
+      let [left, right] = [-Infinity, Infinity]
       for (const h of scene.hotspots) {
         const el = tagRefs.current[h.id]
         if (!el) continue
@@ -381,8 +393,21 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
         // everything stays inside the window; on phones the name hangs below, centred
         const edge = touch ? 14 + h.label.length * 4.2 : 16
         const tx = clamp(x, edge, S.w - edge)
+        if (touch) {
+          // out of sight, its name moves to the arrow on that side
+          if (x < 0 && x > left) [left, sides[0]] = [x, h]
+          if (x > S.w && x < right) [right, sides[1]] = [x, h]
+          el.classList.toggle('is-off', x < 0 || x > S.w)
+        }
         el.style.transform = `translate3d(${tx.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
       }
+      if (touch) sides.forEach((h, i) => {
+        const el = lookRefs.current[i]
+        if (!el || S.sides[i] === h) return
+        S.sides[i] = h
+        el.classList.toggle('is-off', !h)
+        if (h) el.querySelector('span').textContent = h.label
+      })
       scene.screens.forEach((s, i) => {
         const el = screenRefs.current[i]
         if (!el) return
@@ -472,26 +497,35 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     if (e.pointerType === 'mouse') {
       S.pointerT = [(x / S.w - 0.5) * 2, (y / S.h - 0.5) * 2]
       // a sparkle can sit just outside its object, and names it by itself
-      if (!S.corner && !e.target.closest?.('.room-tag')) setHot(hitTest(x, y, 6))
+      if (!S.corner && !e.target.closest?.('.room-tag, .room-look')) setHot(hitTest(x, y, 6))
     }
     if (S.drag) {
       const dx = x - S.drag.x
+      const was = S.view.cx
       if (Math.abs(dx) > 6) S.drag.moved = true
       const ext = extent(S.w, S.h, scene.aspect, S.view.s)
       S.view.cx = clampCenter([S.drag.cx - (dx / S.w) * ext[0], S.view.cy], ext)[0]
+      const dt = Math.max(1, e.timeStamp - S.drag.t) / 1000
+      S.drag.t = e.timeStamp
+      S.drag.v += ((S.view.cx - was) / dt - S.drag.v) * 0.5
     }
   }
 
   const onPointerDown = (e) => {
     if (e.pointerType === 'mouse' || S.corner) return
     const [x] = local(e)
-    S.drag = { x, cx: S.view.cx, moved: false }
+    gsap.killTweensOf(S.view)
+    S.fling = 0
+    const ext = extent(S.w, S.h, scene.aspect, S.view.s)
+    S.drag = { x, cx: clampCenter([S.view.cx, S.view.cy], ext)[0], moved: false, t: e.timeStamp, v: 0 }
   }
 
   const onPointerUp = (e) => {
     const drag = S.drag
     S.drag = null
-    if (drag?.moved || e.target.closest?.('.room-tag')) return
+    // a finger that stopped before lifting means "stay here"
+    if (drag?.moved && e.timeStamp - drag.t < 90) S.fling = clamp(drag.v, -2.5, 2.5)
+    if (drag?.moved || e.target.closest?.('.room-tag, .room-look')) return
     if (e.pointerType !== 'mouse' && !S.corner) {
       const [x, y] = local(e)
       const id = hitTest(x, y, 24) // a fingertip is not a point
@@ -512,14 +546,26 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     if (!S.corner) setHot(null)
   }
 
+  // turn to an object that is out of sight
+  const lookAt = (h) => {
+    if (!h || S.corner) return
+    S.fling = 0
+    const ext = extent(S.w, S.h, scene.aspect, S.view.s)
+    gsap.to(S.view, { cx: clampCenter([h.tag[0], S.view.cy], ext)[0], duration: 0.8, ease: 'power3.inOut', overwrite: true })
+  }
+
   // ─── glide toward the open corner, and back out ──────────────────────────────
   useEffect(() => {
     S.corner = corner
     const target = scene.hotspots.find((h) => h.id === (corner === 'work' ? 'product' : corner))
     gsap.killTweensOf(S.view)
+    S.fling = 0
+    const near = homeZoom(S.w, S.h, scene)
     if (!target) {
       setHot(null)
-      gsap.to(S.view, { cx: 0.5, cy: S.home, s: 1, duration: 1.0, ease: 'power3.inOut' })
+      // step back, still facing whatever was open if the room is wider than the window
+      const cx = scene.id === 'tall' ? clampCenter([S.view.cx, S.home], extent(S.w, S.h, scene.aspect, near))[0] : 0.5
+      gsap.to(S.view, { cx, cy: S.home, s: near, duration: 1.0, ease: 'power3.inOut' })
       return
     }
     setHot(target.id)
@@ -528,7 +574,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     const bw = b.x1 - b.x0
     const bh = b.y1 - b.y0
     const ext1 = extent(S.w, S.h, scene.aspect, 1)
-    const s = clamp(Math.min((0.5 * ext1[0]) / bw, (0.62 * ext1[1]) / bh), 1.12, 2.3)
+    const s = clamp(Math.min((0.5 * ext1[0]) / bw, (0.62 * ext1[1]) / bh), near * (near > 1 ? 0.9 : 1.12), Math.max(2.3, near * 1.35))
     const ext = extent(S.w, S.h, scene.aspect, s)
     const wide = S.w > 720
     // leave room for the panel, which opens on the far side from the object;
@@ -547,6 +593,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onPointerLeave={onLeave}
+      onPointerCancel={() => (S.drag = null)}
       onClick={onClick}
     >
       <canvas ref={canvasRef} className="room-canvas" aria-hidden="true" />
@@ -572,7 +619,11 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
             aria-label={`${h.label}: ${h.caption}`}
             onMouseEnter={() => !corner && setHot(h.id)}
             onMouseLeave={() => !corner && setHot(null)}
-            onFocus={() => !corner && setHot(h.id)}
+            onFocus={() => {
+              if (corner) return
+              setHot(h.id)
+              if (tagRefs.current[h.id]?.classList.contains('is-off')) lookAt(h)
+            }}
             onBlur={() => !corner && setHot(null)}
             onClick={(e) => {
               e.stopPropagation()
@@ -584,6 +635,23 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
               {h.label}
               <em>{h.caption}</em>
             </span>
+          </button>
+        ))}
+        {/* the tags above already reach every object by keyboard and screen reader */}
+        {touch && ['left', 'right'].map((side, i) => (
+          <button
+            key={side}
+            ref={(el) => (lookRefs.current[i] = el)}
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            className={`room-look room-look--${side} is-off`}
+            onClick={(e) => {
+              e.stopPropagation()
+              lookAt(S.sides[i])
+            }}
+          >
+            <span />
           </button>
         ))}
       </div>

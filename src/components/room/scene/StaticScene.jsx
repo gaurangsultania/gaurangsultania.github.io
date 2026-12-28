@@ -1,10 +1,12 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { pictureUrl } from './config'
 import { sky } from './timeOfDay'
+import { TALL_BAND, TALL_CENTER } from './geometry'
 
 // The room without WebGL, for reduced motion and older devices: one still
 // picture, the nearest to the time of day. Everything is in picture pixels;
-// `slice` makes the SVG cover the screen like the canvas does.
+// `slice` makes the SVG cover the screen like the canvas does. Upright windows get
+// the same closer view as the canvas, and scroll sideways.
 
 const pts = (poly) => poly.map((p) => p.join(',')).join(' ')
 
@@ -13,15 +15,26 @@ export default function StaticScene({ scene, onOpen }) {
   const [hot, setHot] = useState(null)
   const time = useSyncExternalStore(sky.subscribe, sky.name)
   const tall = scene.id === 'tall'
-  const letter = W * (tall ? 0.0175 : 0.0072) // the label is mono, so counting letters sizes its plate
+  const letter = W * (tall ? 0.0076 : 0.0072) // the label is mono, so counting letters sizes its plate
 
-  const edge = W * (tall ? 0.07 : 0.02) // a cover crop trims the sides
+  const edge = W * 0.02 // a cover crop trims the sides
+  const band = H * TALL_BAND
+  const top = H * TALL_CENTER - band / 2
+  const boxRef = useRef(null)
+
+  // start in the middle of the room
+  useLayoutEffect(() => {
+    const el = boxRef.current
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+  }, [scene])
 
   return (
+    <div ref={boxRef} className="room-static-box">
     <svg
       className="room-static"
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio={tall ? 'xMidYMin slice' : 'xMidYMid slice'}
+      viewBox={tall ? `0 ${top} ${W} ${band}` : `0 0 ${W} ${H}`}
+      style={tall ? { aspectRatio: `${W} / ${band}` } : undefined}
+      preserveAspectRatio="xMidYMid slice"
       role="group"
       aria-label="Gaurang's room"
     >
@@ -50,5 +63,6 @@ export default function StaticScene({ scene, onOpen }) {
         )
       })}
     </svg>
+    </div>
   )
 }

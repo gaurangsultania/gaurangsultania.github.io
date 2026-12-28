@@ -112,7 +112,7 @@ export default function Room() {
       )}
       <p className={`room-hint${corner ? ' is-away' : ''}`}>
         <span className="room-hint--wide">Look around. The things in my room open up.</span>
-        <span className="room-hint--narrow">Tap the things in my room</span>
+        <span className="room-hint--narrow">Swipe to look around, tap to open</span>
       </p>
       <TimeSwitch scene={scene} still={!live} away={!!corner} />
 

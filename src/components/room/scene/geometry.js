@@ -10,6 +10,13 @@ export function extent(w, h, aspect, s = 1) {
   return [Math.min(1, V / aspect) / (s * OVERSCAN), Math.min(1, aspect / V) / (s * OVERSCAN)]
 }
 
+// The upright picture is shown closer than it needs to be: this much of its
+// height fills the window, and the rest of the room is a sideways swipe away.
+export const TALL_BAND = 0.44
+export const TALL_CENTER = 0.43
+export const homeZoom = (w, h, scene) =>
+  scene.id === 'tall' ? Math.max(1, extent(w, h, scene.aspect)[1] / TALL_BAND) : 1
+
 export function clampCenter([cx, cy], [ex, ey]) {
   return [clamp(cx, ex / 2, 1 - ex / 2), clamp(cy, ey / 2, 1 - ey / 2)]
 }

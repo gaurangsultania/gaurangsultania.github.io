@@ -38,7 +38,7 @@ function normalize(json, id) {
 
 export const scenes = { wide: normalize(wide, 'wide'), tall: normalize(tall, 'tall') }
 
-// upright windows get the upright picture, so nobody has to drag to see the room
+// upright windows get the upright picture: closer in, with the sides a swipe away
 export const pickScene = () => (window.innerWidth / window.innerHeight < 0.8 ? scenes.tall : scenes.wide)
 
 // The wide picture comes in two sizes; most screens can't show the larger one.
