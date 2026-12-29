@@ -6,7 +6,7 @@ The 3D room behind the door, made in **Blender 5.2 LTS**. Open `room.blend`.
 |---|---|
 | `room.blend` | the room: walls, window, lights, camera, and where everything stands |
 | `assets/` | one file per object (`bass.blend`, `bed.blend`, `speaker.blend`…) |
-| `surfaces/` | pictures shown on things: posters, screens and, in `photos/`, the photo wall |
+| `surfaces/` | pictures shown on things: posters, screens, the city outside and, in `photos/`, the photo wall |
 | `textures/` | wood, plaster and fabric |
 | `scripts/` | renders the pictures and tells the website where things are |
 | `ASSETS.md` | where downloaded files came from |
@@ -17,8 +17,8 @@ The file holds three scenes: `Day`, `Sunset` and `Night`. Switch between them wi
 
 They share the same furniture, so **moving something in one moves it in all three**. Each has its own:
 
-- `Lights_Day`, `Lights_Sunset`, `Lights_Night`: the sun or street signs, the lamps, and the glow of the screens
-- `Outside_Day`, `Outside_Sunset`, `Outside_Night`: the city
+- `Lights_Day`, `Lights_Sunset`, `Lights_Night`: the light from the window, the lamps, and the glow of the screens
+- `Outside_Day`, `Outside_Sunset`, `Outside_Night`: the city, a picture standing far behind the window
 - exposure, and two numbers in Scene Properties → Custom Properties: `lamps` and `screens`, which set how brightly the bulbs and screens themselves shine (0 is off)
 
 The website fades between the three pictures, so keep the cameras the same in all of them. There are two: `Camera_Wide` for computers and `Camera_Tall` for phones. To look through the other one, select it and press Ctrl + Numpad 0.
@@ -31,9 +31,13 @@ The website fades between the three pictures, so keep the cameras the same in al
 - **Swap a photo on the wall:** replace its file in `surfaces/photos/`, keeping its name and shape. The website's Photos panel uses its own copies, in `public/room/photos/`, with captions in `src/data/photos.json`.
 - **Change the night colours:** `Sign_Light_Night` and `Street_Light_Night` are the coral and teal light falling into the room.
 - **Change the sun:** `Sun_Day` and `Sun_Sunset`. Rotating one moves its light and shadows across the room; Angle sets how soft the shadow edges are.
-- **Change the rug:** its colour is the `Rug_Pile` material; its thickness is the `Pile` modifier on `Rug`.
+- **Change how dark the shadows are:** `Room_Fill_Day`, `Room_Fill_Sunset` and `Room_Fill_Night` are the soft light from the side of the room you can't see. More power makes the shadows lighter.
+- **Change the light from the window:** `Window_Haze_*` is the glow it gives the room, and `Window_Reflection_*` is how it shows in shiny things. Keep both in the same place.
+- **Change the dust in the sunset light:** the `dust` number in the Sunset scene's Custom Properties. 0 is none. A little goes a long way.
+- **Change the city:** `surfaces/city-day.exr`, `city-sunset.exr` and `city-night.exr`. For its brightness, use *City brightness* in the `City_View_*` materials.
+- **Change the rug:** open `assets/rug.blend`. Its colours are in *Wool colours*, in the `Rug_Pile` material.
 - **Change the brightness:** Render Properties → Color Management → Exposure, for each scene.
-- **The painted look:** the `Painted_Finish` node groups in the Compositor, one for each scene.
+- **The glow around bright things:** the Glare node in the Compositor, one for each scene.
 
 `room.blend` is the master. Nothing regenerates it, so your changes are never overwritten.
 

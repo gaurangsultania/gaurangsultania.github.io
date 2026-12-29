@@ -288,6 +288,10 @@ html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
   bottom: 20px;
   z-index: 50;
 }
+/* on phones it comes to rest under the footer, so it never sits on the last links */
+@media (max-width: 640px) {
+  .room-back { position: sticky; width: max-content; margin: 0 0 20px 20px; }
+}
 .room-back .lg.room-glass { background: rgba(18, 16, 23, 0.88); }
 
 /* ─── Panels: a slate lit by its own corner of the room ─────────────────────── */

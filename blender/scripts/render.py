@@ -35,13 +35,6 @@ for shape in shapes:
         s.render.resolution_percentage = 100
         if preview:
             s.cycles.samples = 16
-        # the brush strokes keep the same size relative to the picture
-        strokes = [n.inputs['Size'] for n in s.compositing_node_group.nodes if n.type == 'KUWAHARA']
-        sizes = [i.default_value for i in strokes]
-        for i, size in zip(strokes, sizes):
-            i.default_value = size * max(width, height) * scale / 3840
         s.render.filepath = os.path.join(ROOT, f"{'preview' if preview else 'room'}-{name.lower()}{'-tall' if shape == 'tall' else ''}.png")
         bpy.ops.render.render(write_still=True, scene=name)
-        for i, size in zip(strokes, sizes):
-            i.default_value = size
         print('Wrote', s.render.filepath, flush=True)
