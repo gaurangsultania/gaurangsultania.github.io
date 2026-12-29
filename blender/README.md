@@ -21,6 +21,8 @@ They share the same furniture, so **moving something in one moves it in all thre
 - `Outside_Day`, `Outside_Sunset`, `Outside_Night`: the city, a picture standing far behind the window
 - exposure, and two numbers in Scene Properties → Custom Properties: `lamps` and `screens`, which set how brightly the bulbs and screens themselves shine (0 is off)
 
+The lamps are only on at night. At sunset all the light comes from the window.
+
 The website fades between the three pictures, so keep the cameras the same in all of them. There are two: `Camera_Wide` for computers and `Camera_Tall` for phones. To look through the other one, select it and press Ctrl + Numpad 0.
 
 ## Changing things
@@ -67,6 +69,12 @@ First, the six full pictures. This is slow without a good graphics card. They ar
 
 ```bash
 npm run room:render
+```
+
+If it stops halfway, this makes only the pictures that are left:
+
+```bash
+npm run room:render -- continue
 ```
 
 Then this makes them small enough for the web and works out the click areas again, so they always match the picture. It takes under a minute.

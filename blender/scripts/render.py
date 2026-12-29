@@ -4,26 +4,30 @@
   npm run room:preview -- sunset        just one of them
   npm run room:preview -- sunset tall   the upright picture that phones get
   npm run room:render                   all six, full size: blender/room-day.png, room-day-tall.png…
+  npm run room:render -- continue       only the ones not made since the room last changed
 """
-import os, sys
+import glob, os, sys
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 preview = 'preview' in args
+carry_on = 'continue' in args
 SHAPES = {'wide': (3840, 2160, 'Camera_Wide'), 'tall': (1920, 3840, 'Camera_Tall')}
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(ROOT, 'room.blend'))
 times = ['Day', 'Sunset', 'Night']
 shapes = [a for a in args if a in SHAPES] or (['wide'] if preview else list(SHAPES))
-wanted = [a.capitalize() for a in args if a != 'preview' and a not in SHAPES] or times
+wanted = [a.capitalize() for a in args if a not in ('preview', 'continue') and a not in SHAPES] or times
 if set(wanted) - set(times):
     sys.exit('Choose from: day, sunset, night, wide, tall')
 missing = [i.filepath for i in bpy.data.images if i.source == 'FILE' and not i.packed_file and not os.path.exists(bpy.path.abspath(i.filepath, library=i.library))]
 missing += [l.filepath for l in bpy.data.libraries if not os.path.exists(bpy.path.abspath(l.filepath))]
 if missing:
     sys.exit('Missing files:\n  ' + '\n  '.join(missing))
+
+changed = max(os.path.getmtime(f) for f in [os.path.join(ROOT, 'room.blend')] + glob.glob(os.path.join(ROOT, '*s', '**', '*.*'), recursive=True) if not f.endswith('.py'))
 
 for shape in shapes:
     width, height, camera = SHAPES[shape]
@@ -35,6 +39,11 @@ for shape in shapes:
         s.render.resolution_percentage = 100
         if preview:
             s.cycles.samples = 16
-        s.render.filepath = os.path.join(ROOT, f"{'preview' if preview else 'room'}-{name.lower()}{'-tall' if shape == 'tall' else ''}.png")
+        path = os.path.join(ROOT, f"{'preview' if preview else 'room'}-{name.lower()}{'-tall' if shape == 'tall' else ''}.png")
+        if carry_on and os.path.exists(path) and os.path.getmtime(path) > changed:
+            print('Already done:', path, flush=True)
+            continue
+        s.render.filepath = path + '.part.png'  # so a half-finished picture never looks finished
         bpy.ops.render.render(write_still=True, scene=name)
-        print('Wrote', s.render.filepath, flush=True)
+        os.replace(s.render.filepath, path)
+        print('Wrote', path, flush=True)

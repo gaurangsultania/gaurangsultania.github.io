@@ -67,7 +67,7 @@ vec2 parallax(vec2 uv, float depth) {
 }
 
 // The city behind the glass: haze drifts between the towers, windows go on and
-// off, a sign stutters, and at night something flies past.
+// off, rooftop lights pulse, and at night something flies past.
 vec3 city(vec3 col, vec2 uv) {
   float lum = dot(col, vec3(0.299, 0.587, 0.114));
 
@@ -76,9 +76,9 @@ vec3 city(vec3 col, vec2 uv) {
   float lamp = smoothstep(0.42, 0.62, lum) * uLights;
   col *= 1.0 + lamp * (n - 0.5) * 0.5;
 
-  float red = smoothstep(0.18, 0.34, col.r - max(col.g, col.b)) * uNight;
-  float stutter = step(0.93, noise(vec2(uTime * 0.35, 3.0))) * step(0.45, noise(vec2(uTime * 17.0, 9.0)));
-  col *= 1.0 + red * (0.05 * sin(uTime * 1.3) - 0.35 * stutter);
+  // the red lights on the rooftops come and go slowly
+  float red = smoothstep(0.2, 0.36, col.r - max(col.g, col.b)) * uNight;
+  col *= 1.0 - red * 0.3 * (0.5 + 0.5 * sin(uTime * 1.3));
 
   float c = fbm(vec2(uv.x * uAspect * 5.0 + uTime * 0.016, uv.y * 8.0 - uTime * 0.004));
   col = mix(col, uHaze.rgb, smoothstep(0.35, 0.8, c) * uHaze.a);

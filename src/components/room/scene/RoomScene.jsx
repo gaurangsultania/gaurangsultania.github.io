@@ -30,7 +30,7 @@ const MASK_W = 1024
 
 // day, sunset, night
 const HAZE = { r: [0.86, 1.0, 0.16], g: [0.92, 0.62, 0.4], b: [0.98, 0.42, 0.5], a: [0.22, 0.2, 0.26] }
-const CITY_LIGHTS = [0, 0.55, 1]
+const CITY_LIGHTS = [0, 0, 1] // the towers' windows only show at night
 const NIGHT = [0, 0, 1]
 
 const rgb = (hex) => {

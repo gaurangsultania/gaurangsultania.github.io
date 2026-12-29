@@ -32,11 +32,11 @@ VIEWS = [('Camera_Wide', 'scene.json', '', 3840, 2160, 1920), ('Camera_Tall', 's
 SCREENS = [('Music_Monitor', 'Monitor_Screen', 'meters'), ('Tech_Laptop', 'Laptop_Screen', 'caret'), ('Smart_Display', 'Display_Screen', 'clock')]
 # lights that move: object or lamp, reach in metres, colour, how they move, and how strongly by day, at sunset and at night
 GLOWS = [
-    ('Music_Lamp_Night', .75, '#ffb471', 'steady', (0, .05, .07)),
-    ('Bedside_Lamp_Night', .7, '#ffa257', 'steady', (0, .05, .07)),
-    ('Bulb_1_Night', .3, '#ffb576', 'twinkle', (0, .14, .2)),
-    ('Bulb_2_Night', .3, '#ffb576', 'twinkle', (0, .14, .2)),
-    ('Bulb_3_Night', .3, '#ffb576', 'twinkle', (0, .14, .2)),
+    ('Music_Lamp_Night', .75, '#ffb471', 'steady', (0, 0, .07)),
+    ('Bedside_Lamp_Night', .7, '#ffa257', 'steady', (0, 0, .07)),
+    ('Bulb_1_Night', .3, '#ffb576', 'twinkle', (0, 0, .2)),
+    ('Bulb_2_Night', .3, '#ffb576', 'twinkle', (0, 0, .2)),
+    ('Bulb_3_Night', .3, '#ffb576', 'twinkle', (0, 0, .2)),
     ('Monitor_Glow_Night', .95, '#3d6dff', 'screen', (.01, .04, .07)),
     ('Laptop_Glow_Night', .6, '#3d6dff', 'screen', (.01, .04, .07)),
     ('Music_Monitor_Glow_Night', .6, '#9fc3c0', 'screen', (.01, .04, .06)),
