@@ -122,6 +122,41 @@ def hull(p):
     return half(p) + half(p[::-1])
 
 
+def box(a, r):
+    a = np.pad(a, ((r + 1, r), (r + 1, r)), mode='edge').cumsum(0, dtype=np.float64).cumsum(1)
+    n = 2 * r + 1
+    return ((a[n:, n:] - a[:-n, n:] - a[n:, :-n] + a[:-n, :-n]) / (n * n)).astype(np.float32)
+
+
+def pixels(im):
+    px = np.empty(len(im.pixels), np.float32)
+    im.pixels.foreach_get(px)
+    return px.reshape(im.size[1], im.size[0], -1)
+
+
+def clean_dust(im, guides):
+    """The dust in the sunset light leaves a faint mottling in the shadows. The day and night
+    pictures show the same objects without it, so they say which detail is real. The sun's own
+    shadows aren't in those two, but they differ far more than the mottling does, so they stay."""
+    px = pixels(im)
+    I, J = (pixels(g)[..., :3].mean(2) for g in guides)
+    r, eps = 10, 2e-5
+    mi, mj = box(I, r), box(J, r)
+    ii, jj, ij = box(I * I, r) - mi * mi + eps, box(J * J, r) - mj * mj + eps, box(I * J, r) - mi * mj
+    det = ii * jj - ij * ij
+    smooth = np.empty(px.shape[:2] + (3,), np.float32)
+    for c in range(3):
+        p = px[..., c]
+        mp = box(p, r)
+        ip, jp = box(I * p, r) - mi * mp, box(J * p, r) - mj * mp
+        a, b = (jj * ip - ij * jp) / det, (ii * jp - ij * ip) / det
+        smooth[..., c] = box(a, r) * I + box(b, r) * J + box(mp - a * mi - b * mj, r)
+    diff = px[..., :3] - smooth
+    keep = np.clip((box(np.abs(box(diff.mean(2), 3)), 4) - .0104) / .0116, 0, 1)
+    px[..., :3] = np.clip(smooth + diff * (keep * keep * (3 - 2 * keep))[..., None], 0, 1)
+    im.pixels.foreach_set(px.ravel())
+
+
 os.makedirs(ART, exist_ok=True)
 web = bpy.data.scenes.new('Web')  # only holds the settings for saving web pictures, colours untouched
 web.view_settings.view_transform = 'Standard'
@@ -212,6 +247,14 @@ for cam_name, file, suffix, W, H, w in VIEWS:
         if not os.path.exists(full):
             continue
         im = bpy.data.images.load(full)
+        if time == 'sunset':
+            others = [full.replace('room-sunset', f'room-{t}') for t in ('day', 'night')]
+            if all(map(os.path.exists, others)):
+                guides = [bpy.data.images.load(o) for o in others]
+                if all(tuple(g.size) == tuple(im.size) for g in guides):
+                    clean_dust(im, guides)
+                for g in guides:
+                    bpy.data.images.remove(g)
         for width, end in ((W, ''),) if suffix else ((W, ''), (2560, '-2560')):
             if width != W:
                 im.scale(width, round(width * H / W))

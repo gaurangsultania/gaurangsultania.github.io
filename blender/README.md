@@ -77,7 +77,7 @@ If it stops halfway, this makes only the pictures that are left:
 npm run room:render -- continue
 ```
 
-Then this makes them small enough for the web and works out the click areas again, so they always match the picture. It takes under a minute.
+Then this makes them small enough for the web and works out the click areas again, so they always match the picture. It also clears the faint mottling the dust leaves in the sunset picture's shadows, using the day and night pictures as a guide. Your full-size picture isn't changed. It takes under a minute.
 
 ```bash
 npm run room:export
