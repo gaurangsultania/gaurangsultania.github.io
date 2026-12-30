@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { pictureUrl } from './config'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { pictureUrl, closePicture } from './config'
 import { sky } from './timeOfDay'
 import { TALL_BAND, TALL_CENTER } from './geometry'
 
@@ -23,6 +23,16 @@ export default function StaticScene({ scene, onOpen }) {
   // a window squarer than the wide picture crops its sides: names stay inside what shows
   const [cropped, setCropped] = useState(0)
   const edge = W * 0.02 + cropped
+
+  // the phone's own pinch zooms this one, and past a point it gets the sharper picture
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const view = window.visualViewport
+    const look = () => view.scale > 1.4 && setNear(true)
+    view?.addEventListener('resize', look)
+    return () => view?.removeEventListener('resize', look)
+  }, [])
+  const close = near && closePicture(scene, time)
 
   // start in the middle of the room
   useLayoutEffect(() => {
@@ -52,6 +62,7 @@ export default function StaticScene({ scene, onOpen }) {
       aria-label="Gaurang's room"
     >
       <image href={pictureUrl(scene, time)} width={W} height={H} />
+      {close && <image key={close.src} href={close.src} y={close.part[0] * H} width={W} height={(close.part[1] - close.part[0]) * H} />}
       {scene.hotspots.map((h) => {
         const half = (h.label.length * letter) / 2 + letter * 1.4
         const x = Math.min(Math.max(h.at[0], half + edge), W - edge - half)

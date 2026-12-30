@@ -10,7 +10,7 @@ export const SCREEN_H = 250
 // the mixer under the music session: levels that never quite settle
 const Meters = () => (
   <div className="scr scr-meters">
-    {Array.from({ length: 14 }, (_, i) => (
+    {Array.from({ length: 15 }, (_, i) => (
       <i key={i} style={{ animationDuration: `${1.1 + ((i * 7) % 5) * 0.23}s`, animationDelay: `${-((i * 13) % 9) * 0.31}s` }} />
     ))}
   </div>

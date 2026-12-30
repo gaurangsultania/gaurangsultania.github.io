@@ -7,6 +7,7 @@ import { attachInteraction } from './interaction'
 import { journey } from './journey'
 import Hero from '../Hero'
 import { LANDING_LINE } from './line'
+import useFitLine from './useFitLine'
 import SoundToggle from './SoundToggle'
 import { ambient } from './audio'
 import { Glass } from '../glass/LiquidGlass'
@@ -38,6 +39,8 @@ export default function CosmicLanding({ opened, entered, onOpen, onEntered, redu
   const wrapRef = useRef(null)
   const flashRef = useRef(null)
   const introRef = useRef(null)
+  const kickerRef = useRef(null)
+  const nameRef = useRef(null)
   const hintRef = useRef(null)
   const ctaRef = useRef(null)
   const hitRef = useRef(null)
@@ -163,6 +166,9 @@ export default function CosmicLanding({ opened, entered, onOpen, onEntered, redu
     gsap.to(journey.door, { hover: on ? 1 : 0, duration: 0.6, ease: 'power2.out' })
   }
 
+  useFitLine(kickerRef, { loose: 0.42, tight: 0.12 })
+  useFitLine(nameRef, { loose: -0.01 })
+
   if (reduced) return <Hero />
 
   return (
@@ -186,12 +192,13 @@ export default function CosmicLanding({ opened, entered, onOpen, onEntered, redu
             ref={introRef}
             className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none will-change-transform px-6"
           >
-            <p className="font-mono text-stone uppercase mb-6" style={{ fontSize: '10px', letterSpacing: '0.42em' }}>
+            <p ref={kickerRef} className="font-mono text-stone uppercase mb-6" style={{ fontSize: '10px' }}>
               Product · Strategy · Technology
             </p>
             <h1
+              ref={nameRef}
               className="font-serif text-cream text-center"
-              style={{ fontSize: 'clamp(52px, 10vw, 128px)', lineHeight: 0.95, letterSpacing: '-0.01em' }}
+              style={{ fontSize: 'clamp(52px, 10vw, 128px)', lineHeight: 0.95 }}
             >
               Gaurang Sultania
             </h1>

@@ -22,6 +22,9 @@ varying vec2 vUv;
 uniform sampler2D uFrom;   // the picture being left
 uniform sampler2D uTo;     // the picture being reached
 uniform float uBlend;      // 0 = uFrom, 1 = uTo
+uniform sampler2D uSharp;  // a sharper picture of one of the two, for zooming in
+uniform vec2 uSharpPart;   // the part of the height it shows
+uniform vec2 uSharpAmt;    // how much of it shows in uFrom and in uTo
 uniform sampler2D uDepth;
 uniform sampler2D uGlass;  // r = window glass
 uniform vec4 uGlassBox;    // the window: x0, y0, x1, y1
@@ -117,7 +120,16 @@ void main() {
     }
   }
 
-  vec3 col = mix(texture2D(uFrom, uvP).rgb, texture2D(uTo, uvP).rgb, uBlend);
+  vec3 from = texture2D(uFrom, uvP).rgb;
+  vec3 to = texture2D(uTo, uvP).rgb;
+  if (uSharpAmt.x + uSharpAmt.y > 0.001) {
+    float y = (uvP.y - uSharpPart.x) / (uSharpPart.y - uSharpPart.x);
+    float inside = uSharpPart.y - uSharpPart.x > 0.999 ? 1.0 : smoothstep(0.0, 0.02, y) * smoothstep(0.0, 0.02, 1.0 - y);
+    vec3 sharp = texture2D(uSharp, vec2(uvP.x, y)).rgb;
+    from = mix(from, sharp, uSharpAmt.x * inside);
+    to = mix(to, sharp, uSharpAmt.y * inside);
+  }
+  vec3 col = mix(from, to, uBlend);
 
   float glass = texture2D(uGlass, uvP).r;
   if (glass > 0.01) col = mix(col, city(col, uvP), glass);

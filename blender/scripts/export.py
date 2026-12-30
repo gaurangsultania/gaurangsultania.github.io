@@ -28,6 +28,8 @@ CORNERS = [
 ]
 GLASS = 6
 STEP = 36  # each number is multiplied by this, so the map can be looked at
+CLOSE = (.1875, .6875)  # the part of the tall picture that `close` shows, as in render.py
+HAZE = .67  # how much of the haze from the dusty sunset goes over the clear one
 VIEWS = [('Camera_Wide', 'scene.json', '', 3840, 2160, 1920), ('Camera_Tall', 'scene.portrait.json', '-tall', 1920, 3840, 960)]
 SCREENS = [('Music_Monitor', 'Monitor_Screen', 'meters'), ('Tech_Laptop', 'Laptop_Screen', 'caret'), ('Smart_Display', 'Display_Screen', 'clock')]
 # lights that move: object or lamp, reach in metres, colour, how they move, and how strongly by day, at sunset and at night
@@ -134,27 +136,41 @@ def pixels(im):
     return px.reshape(im.size[1], im.size[0], -1)
 
 
-def clean_dust(im, guides):
-    """The dust in the sunset light leaves a faint mottling in the shadows. The day and night
-    pictures show the same objects without it, so they say which detail is real. The sun's own
-    shadows aren't in those two, but they differ far more than the mottling does, so they stay."""
-    px = pixels(im)
-    I, J = (pixels(g)[..., :3].mean(2) for g in guides)
-    r, eps = 10, 2e-5
-    mi, mj = box(I, r), box(J, r)
-    ii, jj, ij = box(I * I, r) - mi * mi + eps, box(J * J, r) - mj * mj + eps, box(I * J, r) - mi * mj
-    det = ii * jj - ij * ij
-    smooth = np.empty(px.shape[:2] + (3,), np.float32)
-    for c in range(3):
-        p = px[..., c]
-        mp = box(p, r)
-        ip, jp = box(I * p, r) - mi * mp, box(J * p, r) - mj * mp
-        a, b = (jj * ip - ij * jp) / det, (ii * jp - ij * ip) / det
-        smooth[..., c] = box(a, r) * I + box(b, r) * J + box(mp - a * mi - b * mj, r)
-    diff = px[..., :3] - smooth
-    keep = np.clip((box(np.abs(box(diff.mean(2), 3)), 4) - .0104) / .0116, 0, 1)
-    px[..., :3] = np.clip(smooth + diff * (keep * keep * (3 - 2 * keep))[..., None], 0, 1)
+def write(im, px):
     im.pixels.foreach_set(px.ravel())
+
+
+def halve(a):
+    h, w = a.shape[0] // 2 * 2, a.shape[1] // 2 * 2
+    a = a[:h, :w]
+    return (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
+
+
+def grow(a, shape):
+    """Smoothly enlarges a small map to `shape`."""
+    for axis, n in enumerate(shape):
+        at = np.clip((np.arange(n) + .5) * a.shape[axis] / n - .5, 0, a.shape[axis] - 1)
+        lo = np.minimum(at.astype(int), a.shape[axis] - 2)
+        t = (at - lo).astype(np.float32).reshape((-1, 1) if axis == 0 else (1, -1))
+        a = np.take(a, lo, axis) * (1 - t) + np.take(a, lo + 1, axis) * t
+    return a
+
+
+def add_haze(clear, dusty):
+    """The dust in the sunset light glows, but it also leaves a mottling. `clear` is the same
+    picture without the dust, so every colour and edge comes from there. From `dusty` comes only
+    how much brighter and flatter each area gets, which is too coarse to carry the mottling."""
+    r, eps = 14, 4e-4
+    out = clear.copy()
+    small, there = halve(clear), dusty if dusty.shape[0] * 2 == clear.shape[0] else halve(dusty)
+    for c in range(3):
+        I, p = small[..., c], there[..., c]
+        mi, mp = box(I, r), box(p, r)
+        a = np.clip((box(I * p, r) - mi * mp) / (box(I * I, r) - mi * mi + eps), 0, 1)
+        a, b = box(a, r), box(mp - a * mi, r)
+        hazy = grow(a, clear.shape[:2]) * clear[..., c] + grow(b, clear.shape[:2])
+        out[..., c] += (hazy - clear[..., c]) * HAZE
+    return np.clip(out, 0, 1)
 
 
 os.makedirs(ART, exist_ok=True)
@@ -184,8 +200,8 @@ for cam_name, file, suffix, W, H, w in VIEWS:
                 continue
             k = tag[hit[2]]
             ids[y, x] = k
-            if k != GLASS:  # the city stays infinitely far away
-                depth[y, x] = min(1, 2.2 / (hit[3] / d.length))
+            # the city is far away, but not so far that the window frame bends against it
+            depth[y, x] = .2 if k == GLASS else min(1, 2.2 / (hit[3] / d.length))
     depth = depth[::2, ::2]  # its edges are blurred anyway
     dh, dw = depth.shape
     # near things win at the edges, then a small blur, so nothing tears as the view shifts
@@ -237,7 +253,8 @@ for cam_name, file, suffix, W, H, w in VIEWS:
         '_readme': 'Written by blender/scripts/export.py (npm run room:export). Positions are pixels in the picture. The three numbers in "power" are day, sunset and night.',
         'size': [W, H],
         'textures': {'day': art('day'), 'sunset': art('sunset'), 'night': art('night'), 'depth': f'room/art/depth{suffix}.png', 'objects': f'room/art/objects{suffix}.png'},
-        'parallax': {'focus': .34, 'strength': .02},
+        **({'close': {'part': list(CLOSE), **{t: f'room/art/{t}-close.webp' for t in ('day', 'sunset', 'night')}}} if suffix else {}),
+        'parallax': {'focus': .34, 'strength': .012},
         'hotspots': spots, 'screens': quads, 'glows': glows, 'sways': curtains,
     }
     with open(os.path.join(DATA, file), 'w') as fh:
@@ -245,18 +262,33 @@ for cam_name, file, suffix, W, H, w in VIEWS:
     print('Wrote', file, {s['id']: s['tag'] for s in spots}, flush=True)
 
     for time in ('day', 'sunset', 'night'):
-        full = os.path.join(os.path.dirname(HERE), f'room-{time}{suffix}.png')
-        if not os.path.exists(full):
+        full = lambda kind: os.path.join(os.path.dirname(HERE), f'room-{time}{kind}.png')
+        if not os.path.exists(full(suffix)):
             continue
-        im = bpy.data.images.load(full)
-        if time == 'sunset':
-            others = [full.replace('room-sunset', f'room-{t}') for t in ('day', 'night')]
-            if all(map(os.path.exists, others)):
-                guides = [bpy.data.images.load(o) for o in others]
-                if all(tuple(g.size) == tuple(im.size) for g in guides):
-                    clean_dust(im, guides)
-                for g in guides:
-                    bpy.data.images.remove(g)
+        im = bpy.data.images.load(full(suffix))
+        px = pixels(im)[..., :3]
+        # sunset without the dust, for laptops the whole picture and for phones the close one
+        source = '-close' if suffix else '-clear'
+        source = full(f'-clear{source}' if suffix and time == 'sunset' else source)
+        if (suffix or time == 'sunset') and os.path.exists(source):
+            sharp = bpy.data.images.load(source)
+            detail = pixels(sharp)[..., :3]
+            if suffix:
+                # rows count from the bottom here
+                lo, hi = round((1 - CLOSE[1]) * H), round((1 - CLOSE[0]) * H)
+                if time == 'sunset':
+                    detail = add_haze(detail, px[lo:hi])
+                # the phone picture is the close one made smaller, so zooming in changes nothing but the detail
+                rise = np.clip(np.minimum(np.arange(hi - lo), np.arange(hi - lo)[::-1]) / 40, 0, 1)[:, None, None]
+                px[lo:hi] += (halve(detail) - px[lo:hi]) * rise
+                write(sharp, np.dstack([detail, np.ones(detail.shape[:2], np.float32)]))
+                web.render.image_settings.quality = 74
+                sharp.save_render(os.path.join(ART, f'{time}-close.webp'), scene=web)
+                web.render.image_settings.quality = 82
+            else:
+                px = add_haze(detail, px)
+            bpy.data.images.remove(sharp)
+            write(im, np.dstack([px, np.ones(px.shape[:2], np.float32)]))
         for width, end in ((W, ''),) if suffix else ((W, ''), (2560, '-2560')):
             if width != W:
                 im.scale(width, round(width * H / W))

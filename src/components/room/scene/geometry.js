@@ -21,6 +21,14 @@ export function clampCenter([cx, cy], [ex, ey]) {
   return [clamp(cx, ex / 2, 1 - ex / 2), clamp(cy, ey / 2, 1 - ey / 2)]
 }
 
+// How far pinching goes, and how far the view may then move: up and down it stays
+// within what the normal view shows, so nobody ends up looking at bare floor.
+export const MAX_PINCH = 3
+export function clampView([cx, cy], ext, [, homeY], home) {
+  const room = Math.max(0, homeY - ext[1]) / 2
+  return clampCenter([cx, clamp(cy, home - room, home + room)], ext)
+}
+
 // painting uv → screen px, given the parallax offset at that depth
 export function uvToScreen([u, v], { w, h, center, ext, offset = [0, 0] }) {
   return [((u - offset[0] - center[0]) / ext[0] + 0.5) * w, ((v - offset[1] - center[1]) / ext[1] + 0.5) * h]
