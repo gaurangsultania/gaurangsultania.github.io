@@ -166,7 +166,7 @@ function blockToMarkdown(block, depth = 0) {
   const { type } = block
   const data   = block[type] ?? {}
   const text   = richText(data.rich_text ?? [])
-  const indent = '  '.repeat(depth)   // 2 spaces per nesting level
+  const indent = ' '.repeat(LIST_INDENT * depth)
 
   let line = ''
 
@@ -220,35 +220,31 @@ function blockToMarkdown(block, depth = 0) {
 
 // ─── Post-processing: normalise list indentation ──────────────────────────────
 // Notion pages can be deeply nested (11-30+ levels) because every Tab press
-// makes a block a child of the one above.  After block→markdown conversion,
-// list items carry that absolute depth as leading spaces.  We:
-//   1. Find the minimum list-item indentation across the whole page.
-//   2. Subtract it from every list line so the shallowest bullet lands at col 0.
-//   3. Cap the resulting relative depth at MAX_LIST_DEPTH to prevent
-//      runaway CSS paddingLeft stacking in the renderer.
+// makes a block a child of the one above.  Each unbroken run of list lines is
+// shifted so its shallowest item sits at col 0, then its depth is capped at
+// MAX_LIST_DEPTH to prevent runaway CSS paddingLeft stacking in the renderer.
 
-const MAX_LIST_DEPTH = 4  // levels (= 8 spaces at 2 spaces/level)
+const LIST_INDENT = 3     // spaces per level: Markdown nests under "1. " from 3
+const MAX_LIST_DEPTH = 4  // levels
+const LIST_LINE = /^( *)((?:-|\d+\.)\s.*)/
 
 function normalizeListIndents(markdown) {
-  const lines = markdown.split('\n')
+  const lines = markdown.split('\n').map((line) => ({ line, list: line.match(LIST_LINE) }))
 
-  // Measure minimum indentation of any list marker line
-  let minIndent = Infinity
-  for (const line of lines) {
-    const m = line.match(/^(\s+)(?:-\s|\d+\.\s)/)
-    if (m) minIndent = Math.min(minIndent, m[1].length)
+  for (let start = 0; start < lines.length; start++) {
+    if (!lines[start].list) continue
+    let end = start
+    while (lines[end]?.list) end++
+    const run = lines.slice(start, end)
+    const min = Math.min(...run.map(({ list }) => list[1].length))
+    for (const item of run) {
+      const indent = Math.min(item.list[1].length - min, MAX_LIST_DEPTH * LIST_INDENT)
+      item.line = ' '.repeat(indent) + item.list[2]
+    }
+    start = end
   }
-  if (!isFinite(minIndent) || minIndent === 0) return markdown
 
-  return lines
-    .map((line) => {
-      const listMatch = line.match(/^(\s+)((?:-\s|\d+\.\s).*)/)
-      if (!listMatch) return line
-      const raw        = listMatch[1].length - minIndent          // normalised depth * 2
-      const capped     = Math.min(raw, MAX_LIST_DEPTH * 2)        // cap
-      return ' '.repeat(Math.max(0, capped)) + listMatch[2]
-    })
-    .join('\n')
+  return lines.map(({ line }) => line).join('\n')
 }
 
 // ─── Block types whose children represent meaningful nested content ────────────
