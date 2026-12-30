@@ -15,13 +15,16 @@ export default function Hero() {
 
   useEffect(() => {
     const canvas = canvasRef.current
+    const still  = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx    = canvas.getContext('2d')
 
     // Resize
     const resize = () => {
       canvas.width  = window.innerWidth
       canvas.height = window.innerHeight
+      if (still && ready) frame() // resizing clears the canvas
     }
+    let ready = false
     resize()
     window.addEventListener('resize', resize)
 
@@ -43,7 +46,7 @@ export default function Hero() {
     let t = 0
 
     function frame() {
-      raf.current = requestAnimationFrame(frame)
+      if (!still) raf.current = requestAnimationFrame(frame)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       t++
 
@@ -106,6 +109,7 @@ export default function Hero() {
       }
     }
 
+    ready = true
     frame()
 
     return () => {

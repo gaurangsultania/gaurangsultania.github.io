@@ -272,7 +272,7 @@
 .room-static-box { position: absolute; inset: 0; overflow: auto hidden; scrollbar-width: none; }
 .room-static-box::-webkit-scrollbar { display: none; }
 .room-static { width: 100%; height: 100%; display: block; }
-.room-static[style] { width: auto; min-width: 100%; }
+.room-static[data-tall] { width: auto; min-width: 100%; }
 .room-static__spot { cursor: pointer; outline: none; }
 .room-static__spot polygon { fill: transparent; stroke: transparent; transition: fill 0.2s, stroke 0.2s; }
 .room-static__spot rect { fill: rgba(18, 16, 23, 0.78); stroke: var(--ob-line-strong); }
@@ -322,6 +322,13 @@ html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
 @media (max-width: 640px) {
   .room-back { position: sticky; width: max-content; margin: 0 0 20px 20px; }
 }
+/* between phones and wide screens the full name would cover the start of the list */
+.room-back__short { display: none; }
+@media (min-width: 641px) and (max-width: 1479px) {
+  .room-back__long { display: none; }
+  .room-back__short { display: inline; }
+}
+@media (min-width: 641px) and (max-width: 900px) { .room-back { left: 8px; } }
 .room-back .lg.room-glass { background: rgba(18, 16, 23, 0.88); }
 
 /* ─── Panels: a slate lit by its own corner of the room ─────────────────────── */
@@ -499,6 +506,7 @@ html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
   .room-about__list { margin-top: 22px; }
   .room-about__row { min-height: 60px; }
 }
+@media (max-width: 343px) { .room-about__text { font-size: 12px; } } /* or the email pushes its arrow out */
 
 .room-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 

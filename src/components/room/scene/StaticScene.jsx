@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { pictureUrl, closePicture } from './config'
 import { sky } from './timeOfDay'
 import { TALL_BAND, TALL_CENTER } from './geometry'
+import { readObjects } from './objects'
 
 // The room without WebGL, for reduced motion and older devices: one still
 // picture, the nearest to the time of day. Everything is in picture pixels;
@@ -48,6 +49,30 @@ export default function StaticScene({ scene, onOpen }) {
     return () => (img.onload = null)
   }, [near, scene, time])
 
+  // The exact shape of each object, as in the moving room. The outlines are rough and
+  // overlap, so they only take clicks until this is here.
+  const [objects, setObjects] = useState(null)
+  useEffect(() => {
+    setObjects(null)
+    const img = new Image()
+    img.onload = () => {
+      try {
+        setObjects(readObjects(img))
+      } catch {
+        // the outlines keep working
+      }
+    }
+    img.src = scene.objects
+    return () => (img.onload = null)
+  }, [scene])
+  const hit = (e, reach) => {
+    const svg = e.currentTarget
+    const scale = svg.getScreenCTM()
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(scale.inverse())
+    return scene.hotspots[objects.at([p.x / W, p.y / H], reach / scale.a / W) - 1]?.id ?? null
+  }
+  const onPicture = (e) => objects && e.target.tagName === 'image'
+
   // start in the middle of the room
   useLayoutEffect(() => {
     const el = boxRef.current
@@ -69,10 +94,17 @@ export default function StaticScene({ scene, onOpen }) {
     <svg
       className="room-static"
       viewBox={tall ? `0 ${top} ${W} ${band}` : `0 0 ${W} ${H}`}
-      style={tall ? { aspectRatio: `${W} / ${band}` } : undefined}
+      data-tall={tall || undefined}
       preserveAspectRatio="xMidYMid slice"
       role="group"
       aria-label="Gaurang's room"
+      onMouseMove={(e) => onPicture(e) && setHot(hit(e, 6))}
+      onMouseLeave={() => setHot(null)}
+      onClick={(e) => {
+        const id = onPicture(e) && hit(e, e.nativeEvent.pointerType === 'touch' ? 24 : 6)
+        if (id) onOpen(id)
+      }}
+      style={{ ...(tall && { aspectRatio: `${W} / ${band}` }), ...(objects && hot && { cursor: 'pointer' }) }}
     >
       <image href={pictureUrl(scene, time)} width={W} height={H} />
       {close && <image key={close.src} href={close.src} y={close.part[0] * H} width={W} height={(close.part[1] - close.part[0]) * H} />}
@@ -93,7 +125,7 @@ export default function StaticScene({ scene, onOpen }) {
             onClick={() => onOpen(h.id)}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen(h.id))}
           >
-            <polygon points={pts(h.points)} strokeWidth={W / 900} />
+            <polygon points={pts(h.points)} strokeWidth={W / 900} pointerEvents={objects ? 'none' : undefined} />
             <rect x={x - half} y={h.at[1] - letter * 1.7} width={half * 2} height={letter * 3.4} rx={letter * 1.7} />
             <text x={x} y={h.at[1] + letter * 0.55} textAnchor="middle" fontSize={letter / 0.6}>{h.label}</text>
           </g>
