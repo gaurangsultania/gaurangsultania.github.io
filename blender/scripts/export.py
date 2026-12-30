@@ -284,11 +284,11 @@ for cam_name, file, suffix, W, H, w in VIEWS:
                 write(sharp, np.dstack([detail, np.ones(detail.shape[:2], np.float32)]))
                 web.render.image_settings.quality = 74
                 sharp.save_render(os.path.join(ART, f'{time}-close.webp'), scene=web)
-                web.render.image_settings.quality = 82
             else:
                 px = add_haze(detail, px)
             bpy.data.images.remove(sharp)
             write(im, np.dstack([px, np.ones(px.shape[:2], np.float32)]))
+        web.render.image_settings.quality = 76 if suffix else 82
         for width, end in ((W, ''),) if suffix else ((W, ''), (2560, '-2560')):
             if width != W:
                 im.scale(width, round(width * H / W))

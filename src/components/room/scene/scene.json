@@ -13,7 +13,7 @@
  },
  "parallax": {
   "focus": 0.34,
-  "strength": 0.02
+  "strength": 0.012
  },
  "hotspots": [
   {

@@ -11,9 +11,18 @@
   "depth": "room/art/depth-tall.png",
   "objects": "room/art/objects-tall.png"
  },
+ "close": {
+  "part": [
+   0.1875,
+   0.6875
+  ],
+  "day": "room/art/day-close.webp",
+  "sunset": "room/art/sunset-close.webp",
+  "night": "room/art/night-close.webp"
+ },
  "parallax": {
   "focus": 0.34,
-  "strength": 0.02
+  "strength": 0.012
  },
  "hotspots": [
   {
