@@ -42,6 +42,9 @@ def versions(name, shape):
         return [] if clear_only else [False]
     return [True] if clear_only or shape == 'close' else [False, True]
 
+if clear_only and shapes == ['tall']:
+    sys.exit('Phones get the sunset without dust from: clear close')
+
 missing = [i.filepath for i in bpy.data.images if i.source == 'FILE' and not i.packed_file and not os.path.exists(bpy.path.abspath(i.filepath, library=i.library))]
 missing += [l.filepath for l in bpy.data.libraries if not os.path.exists(bpy.path.abspath(l.filepath))]
 if missing:

@@ -150,12 +150,13 @@
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   opacity: 0;
+  pointer-events: none; /* an unseen name must not cover its neighbour */
   transform: translateX(-6px);
   transition: opacity 0.25s ease, transform 0.35s var(--ob-ease);
 }
 .room-tag__label em { font: 400 12px/1.1 var(--ob-mono); color: var(--ob-text); }
 .room-tag.is-hot .room-tag__label,
-.room-tag:focus-visible .room-tag__label { opacity: 1; transform: none; }
+.room-tag:focus-visible .room-tag__label { opacity: 1; transform: none; pointer-events: auto; }
 .room-tag.is-hot .room-tag__spark { animation-duration: 1s; }
 /* objects by the right wall name themselves leftwards, or the edge cuts the label */
 .room-stage2:not(.is-touch) .room-tag--flip .room-tag__label { position: absolute; right: 20px; }
@@ -165,6 +166,7 @@
   left: 0;
   top: 12px;
   opacity: 1;
+  pointer-events: auto;
   transform: translateX(-50%);
   font-size: 12px;
   padding: 7px 10px 8px;
@@ -244,6 +246,7 @@
 }
 .room-stage2.is-zoomed .room-zoom-out { opacity: 1; visibility: visible; }
 .room-hint .room-hint--narrow { display: none; }
+@media (max-width: 600px) { .room-hint { bottom: 76px; } }
 @media (hover: none) {
   .room-hint { bottom: 76px; font-size: min(12px, 3.3vw); }
   .room-hint .room-hint--wide { display: none; }

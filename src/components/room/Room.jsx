@@ -98,10 +98,16 @@ export default function Room() {
 
   // turning a phone or tablet swaps the upright view for the wide one
   useEffect(() => {
-    const onResize = () => setScene(pickScene())
+    let width = window.innerWidth
+    const onResize = () => {
+      setScene(pickScene())
+      // the page is held still behind an open panel, and the room must not slide away under it
+      if (corner && window.innerWidth !== width) requestAnimationFrame(() => scrollToTarget(sectionRef.current, { immediate: true }))
+      width = window.innerWidth
+    }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [])
+  }, [corner])
 
   const onFail = useCallback(() => setNoGL(true), [])
   const panel = corner && PANELS[corner]
