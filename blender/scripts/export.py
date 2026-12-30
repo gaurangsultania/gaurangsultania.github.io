@@ -27,9 +27,11 @@ CORNERS = [
     ('Technology', 'tech', 'Technology & Games', 'things I built', 'Tech_Laptop'),
 ]
 GLASS = 6
+# plaster, wood grain and wool are the first to go when these drop
+QUALITY = {'full': 92, '-2560': 90, '-tall': 79, 'close': 90}
 STEP = 36  # each number is multiplied by this, so the map can be looked at
 CLOSE = (.1875, .6875)  # the part of the tall picture that `close` shows, as in render.py
-HAZE = .67  # how much of the haze from the dusty sunset goes over the clear one
+HAZE = .45  # how much of the haze from the dusty sunset goes over the clear one
 VIEWS = [('Camera_Wide', 'scene.json', '', 3840, 2160, 1920), ('Camera_Tall', 'scene.portrait.json', '-tall', 1920, 3840, 960)]
 SCREENS = [('Music_Monitor', 'Monitor_Screen', 'meters'), ('Tech_Laptop', 'Laptop_Screen', 'caret'), ('Smart_Display', 'Display_Screen', 'clock')]
 # lights that move: object or lamp, reach in metres, colour, how they move, and how strongly by day, at sunset and at night
@@ -160,7 +162,7 @@ def add_haze(clear, dusty):
     """The dust in the sunset light glows, but it also leaves a mottling. `clear` is the same
     picture without the dust, so every colour and edge comes from there. From `dusty` comes only
     how much brighter and flatter each area gets, which is too coarse to carry the mottling."""
-    r, eps = 14, 4e-4
+    r, eps = 14, 1e-6  # a larger eps smooths plaster and wood grain away
     out = clear.copy()
     small, there = halve(clear), dusty if dusty.shape[0] * 2 == clear.shape[0] else halve(dusty)
     for c in range(3):
@@ -177,7 +179,6 @@ os.makedirs(ART, exist_ok=True)
 web = bpy.data.scenes.new('Web')  # only holds the settings for saving web pictures, colours untouched
 web.view_settings.view_transform = 'Standard'
 web.render.image_settings.file_format = 'WEBP'
-web.render.image_settings.quality = 82
 for cam_name, file, suffix, W, H, w in VIEWS:
     cam = bpy.data.objects[cam_name]
     c, mw = cam.data, cam.matrix_world
@@ -221,7 +222,7 @@ for cam_name, file, suffix, W, H, w in VIEWS:
         lo, hi = boxes[main]
         # the bed's sparkle sits on top; on phones, where names always show, so do two
         # others, with the name above, or it would cover the thing it points at
-        above = bool(suffix) and key in ('photos', 'product')
+        above = bool(suffix) and key in ('photos', 'product', 'music')
         on_top = above or key == 'reading'
         tag_at = project(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] if on_top else (lo[2] + hi[2]) / 2))
         tag_at[0] = min(max(tag_at[0], W * .03), W * .97)
@@ -282,16 +283,16 @@ for cam_name, file, suffix, W, H, w in VIEWS:
                 rise = np.clip(np.minimum(np.arange(hi - lo), np.arange(hi - lo)[::-1]) / 40, 0, 1)[:, None, None]
                 px[lo:hi] += (halve(detail) - px[lo:hi]) * rise
                 write(sharp, np.dstack([detail, np.ones(detail.shape[:2], np.float32)]))
-                web.render.image_settings.quality = 74
+                web.render.image_settings.quality = QUALITY['close']
                 sharp.save_render(os.path.join(ART, f'{time}-close.webp'), scene=web)
             else:
                 px = add_haze(detail, px)
             bpy.data.images.remove(sharp)
             write(im, np.dstack([px, np.ones(px.shape[:2], np.float32)]))
-        web.render.image_settings.quality = 76 if suffix else 82
         for width, end in ((W, ''),) if suffix else ((W, ''), (2560, '-2560')):
             if width != W:
                 im.scale(width, round(width * H / W))
+            web.render.image_settings.quality = QUALITY[suffix or end or 'full']
             im.save_render(os.path.join(ART, f'{time}{suffix}{end}.webp'), scene=web)
         bpy.data.images.remove(im)
         print('Wrote', f'{time}{suffix}.webp', flush=True)

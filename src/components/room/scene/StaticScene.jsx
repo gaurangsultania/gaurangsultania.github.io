@@ -20,9 +20,13 @@ export default function StaticScene({ scene, onOpen }) {
   const band = H * TALL_BAND
   const top = H * TALL_CENTER - band / 2
   const boxRef = useRef(null)
-  // a window squarer than the wide picture crops its sides: names stay inside what shows
+  // names stay inside what shows at first: a window squarer than the wide picture
+  // crops its sides, and the upright one starts in the middle
   const [cropped, setCropped] = useState(0)
-  const edge = W * 0.02 + cropped
+  const labelX = (x, half) => {
+    const edge = (tall && (x < cropped || x > W - cropped) ? 0 : cropped) + W * (tall ? 0.01 : 0.02)
+    return Math.min(Math.max(x, half + edge), W - edge - half)
+  }
 
   // the phone's own pinch zooms this one, and past a point it gets the sharper picture
   const [near, setNear] = useState(false)
@@ -32,7 +36,17 @@ export default function StaticScene({ scene, onOpen }) {
     view?.addEventListener('resize', look)
     return () => view?.removeEventListener('resize', look)
   }, [])
-  const close = near && closePicture(scene, time)
+  const [close, setClose] = useState(null)
+  useEffect(() => {
+    setClose(null)
+    const next = near && closePicture(scene, time)
+    if (!next) return
+    // shown once it is here: a picture that never arrives would cover the room with a broken one
+    const img = new Image()
+    img.onload = () => setClose(next)
+    img.src = next.src
+    return () => (img.onload = null)
+  }, [near, scene, time])
 
   // start in the middle of the room
   useLayoutEffect(() => {
@@ -41,10 +55,9 @@ export default function StaticScene({ scene, onOpen }) {
   }, [scene])
 
   useLayoutEffect(() => {
-    if (tall) return setCropped(0)
     const measure = () => {
       const { clientWidth, clientHeight } = boxRef.current
-      setCropped(Math.max(0, (W - (H * clientWidth) / clientHeight) / 2))
+      setCropped(Math.max(0, (W - ((tall ? H * TALL_BAND : H) * clientWidth) / clientHeight) / 2))
     }
     measure()
     window.addEventListener('resize', measure)
@@ -65,7 +78,7 @@ export default function StaticScene({ scene, onOpen }) {
       {close && <image key={close.src} href={close.src} y={close.part[0] * H} width={W} height={(close.part[1] - close.part[0]) * H} />}
       {scene.hotspots.map((h) => {
         const half = (h.label.length * letter) / 2 + letter * 1.4
-        const x = Math.min(Math.max(h.at[0], half + edge), W - edge - half)
+        const x = labelX(h.at[0], half)
         return (
           <g
             key={h.id}

@@ -10,9 +10,8 @@ export default function useFitLine(ref, { loose = 0, tight = loose } = {}) {
     if (!el) return
     const parent = el.parentElement
     const { style } = el
-    style.whiteSpace = 'nowrap'
-    style.width = 'max-content'
     style.maxWidth = 'none'
+    style.textAlign = 'center'
 
     // the space after the last letter is taken back, or the line sits off centre
     const space = (em) => {
@@ -28,24 +27,38 @@ export default function useFitLine(ref, { loose = 0, tight = loose } = {}) {
       const box = getComputedStyle(parent)
       const room = parent.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight)
       if (room <= 0) return
+      style.whiteSpace = 'nowrap'
+      style.width = 'max-content'
       style.fontSize = el.dataset.size
       const wide = width(loose)
       if (wide <= room) return
       const narrow = width(tight)
       if (narrow <= room) return space(tight + ((room - narrow) / (wide - narrow)) * (loose - tight))
       style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * room) / narrow}px`
+      // a browser can be set to refuse small letters: then two lines beat a cut-off one
+      if (width(tight) > room + 1) {
+        space(tight)
+        style.whiteSpace = 'normal'
+        style.width = '100%'
+        style.marginRight = '0'
+      }
     }
 
     el.dataset.size ??= style.fontSize
     fit()
     // the parent for a new screen size, the line itself for a new text size
-    const ro = new ResizeObserver(fit)
+    let next = 0
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(next)
+      next = requestAnimationFrame(fit)
+    })
     ro.observe(parent)
     ro.observe(el)
     let gone = false
     document.fonts?.ready.then(() => gone || fit())
     return () => {
       gone = true
+      cancelAnimationFrame(next)
       ro.disconnect()
     }
   }, [ref, loose, tight])

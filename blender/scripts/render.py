@@ -5,6 +5,7 @@
   npm run room:preview -- sunset tall   the upright picture that phones get
   npm run room:render                   everything, full size: blender/room-day.png, room-day-tall.png…
   npm run room:render -- night close    just one of them
+  npm run room:render -- clear          only the sunsets without dust
   npm run room:render -- continue       only the ones not made since the room last changed
 """
 import glob, os, sys
@@ -26,7 +27,8 @@ SHAPES = {
 bpy.ops.wm.open_mainfile(filepath=os.path.join(ROOT, 'room.blend'))
 times = ['Day', 'Sunset', 'Night']
 shapes = [a for a in args if a in SHAPES] or (['wide'] if preview else list(SHAPES))
-wanted = [a.capitalize() for a in args if a not in ('preview', 'continue', 'clear') and a not in SHAPES] or times
+clear_only = 'clear' in args  # just the sunset without dust
+wanted = ['Sunset'] if clear_only else [a.capitalize() for a in args if a not in ('preview', 'continue') and a not in SHAPES] or times
 if set(wanted) - set(times):
     sys.exit('Choose from: day, sunset, night, clear, wide, tall, close')
 
@@ -36,9 +38,9 @@ if set(wanted) - set(times):
 def versions(name, shape):
     if name != 'Sunset' or preview:
         return [False]
-    if 'clear' in args or shape == 'close':
-        return [True]
-    return [False] if shape == 'tall' else [False, True]
+    if shape == 'tall':  # phones get theirs from `close`
+        return [] if clear_only else [False]
+    return [True] if clear_only or shape == 'close' else [False, True]
 
 missing = [i.filepath for i in bpy.data.images if i.source == 'FILE' and not i.packed_file and not os.path.exists(bpy.path.abspath(i.filepath, library=i.library))]
 missing += [l.filepath for l in bpy.data.libraries if not os.path.exists(bpy.path.abspath(l.filepath))]

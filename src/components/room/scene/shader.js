@@ -54,6 +54,12 @@ uniform float uHoverAmt;
 
 float hash(float n) { return fract(sin(n) * 43758.5453123); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+// film grain: without sin(), which is coarse enough on some phones to weave a pattern
+float grain(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
@@ -172,7 +178,7 @@ void main() {
 
   float v = length((vUv - 0.5) * vec2(1.0, 0.85));
   col *= 1.0 - smoothstep(0.4, 0.95, v) * 0.3;
-  col += (hash2(vUv * uRes + fract(uTime * 7.0) * 100.0) - 0.5) * 0.03;
+  col += (grain(vUv * uRes + fract(uTime * 7.0) * 100.0) - 0.5) * 0.03;
 
   gl_FragColor = vec4(col, 1.0);
 }

@@ -182,6 +182,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     view: { cx: 0.5, cy: scene.id === 'tall' ? TALL_CENTER : 0.5, s: 1 },
     near: 1, // the zoom of the normal view
     zoomed: false,
+    glide: false, // on its way back to the normal view
     fling: null, // how fast a swipe is still carrying the view, uv per second
     fingers: new Map(),
     pinch: null,
@@ -209,6 +210,16 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   // where the view may be: the whole room while a corner is open, the normal band otherwise
   const hold = useCallback(
     (c, ext) => (S.corner ? clampCenter(c, ext) : clampView(c, ext, extent(S.w, S.h, scene.aspect, S.near), S.home)),
+    [S, scene]
+  )
+
+  // back to the normal view, still facing the same way if the room is wider than the window
+  const stepBack = useCallback(
+    (duration) => {
+      const [cx] = scene.id === 'tall' ? clampCenter([S.view.cx, S.home], extent(S.w, S.h, scene.aspect, S.near)) : [0.5]
+      S.glide = true
+      gsap.to(S.view, { cx, cy: S.home, s: S.near, duration, ease: 'power3.inOut', overwrite: true, onComplete: () => (S.glide = false) })
+    },
     [S, scene]
   )
 
@@ -303,9 +314,11 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       S.w = el.clientWidth
       S.h = el.clientHeight
       const near = homeZoom(S.w, S.h, scene)
-      // a new window size keeps how far you had pinched in
-      if (!S.corner && !gsap.isTweening(S.view)) S.view.s *= near / S.near
+      const was = S.near
       S.near = near
+      // a new window size keeps how far you had pinched in
+      if (!S.corner && S.glide) stepBack(0.4)
+      else if (!S.corner) S.view.s *= near / was
       renderer.setSize(S.w, S.h, false)
       const pr = renderer.getPixelRatio()
       uniforms.uRes.value.set(S.w * pr, S.h * pr)
@@ -428,7 +441,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
         S.fling = Math.hypot(...v) > 0.01 ? v : null
       }
       const center = clampCenter([S.view.cx, S.view.cy], ext)
-      const zoomed = touch && !S.corner && S.view.s > S.near * 1.04
+      const zoomed = touch && !S.corner && !S.glide && S.view.s > S.near * 1.04
       if (zoomed !== S.zoomed) setZoomed((S.zoomed = zoomed))
       paint(dt)
       uniforms.uTime.value = t
@@ -449,13 +462,14 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
         // everything stays inside the window; on phones the name hangs below, centred
         const edge = touch ? 14 + h.label.length * 4.2 : 16
         const tx = clamp(x, edge, S.w - edge)
+        const ty = clamp(y, 20, S.h - 20) // or the browser scrolls to it when it gets the focus
         if (touch) {
           // out of sight, its name moves to the arrow on that side
           if (x < 0 && x > left) [left, sides[0]] = [x, h]
           if (x > S.w && x < right) [right, sides[1]] = [x, h]
-          el.classList.toggle('is-off', x < 0 || x > S.w)
+          el.classList.toggle('is-off', x < 0 || x > S.w || y < 0 || y > S.h)
         }
-        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`
       }
       if (touch) sides.forEach((h, i) => {
         const el = lookRefs.current[i]
@@ -509,7 +523,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       mesh.geometry.dispose()
       renderer.dispose()
     }
-  }, [S, scene, touch, onFail, hold])
+  }, [S, scene, touch, onFail, hold, stepBack])
 
   // run only while visible
   useEffect(() => {
@@ -586,6 +600,8 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   const startPinch = () => {
     const ext = extent(S.w, S.h, scene.aspect, S.view.s)
     const { d, mid } = spread()
+    gsap.killTweensOf(S.view)
+    S.glide = false
     S.drag = null
     S.pinch = { d, s: S.view.s, uv: screenToUv(mid, { w: S.w, h: S.h, center: hold([S.view.cx, S.view.cy], ext), ext }) }
   }
@@ -598,8 +614,10 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   }
 
   const onPointerDown = (e) => {
-    if (e.pointerType === 'mouse' || S.corner || S.fingers.size > 1) return
-    gsap.killTweensOf(S.view)
+    // with a mouse or trackpad about, a pinch on the screen is the browser's own zoom
+    if (e.pointerType === 'mouse' || S.corner || S.fingers.size > (touch ? 1 : 0)) return
+    // a finger can steer while the view steps back, but not stop it halfway
+    gsap.killTweensOf(S.view, S.glide ? 'cx' : undefined)
     S.fling = null
     S.fingers.set(e.pointerId, local(e))
     if (S.fingers.size === 2) startPinch()
@@ -608,6 +626,9 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
 
   const onPointerUp = (e) => {
     if (!S.fingers.delete(e.pointerId)) return
+    // the page can't be scrolled while zoomed in, so the whole room has to be in the window
+    const el = stageRef.current
+    if (!S.fingers.size && S.zoomed && Math.abs(el.getBoundingClientRect().top) > 2) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     if (S.pinch) {
       // the finger that stays goes on moving the picture, and never counts as a tap
       S.pinch = null
@@ -632,13 +653,13 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   const zoomOut = (e) => {
     e.stopPropagation()
     S.fling = null
-    const [cx, cy] = clampCenter([S.view.cx, S.home], extent(S.w, S.h, scene.aspect, S.near))
-    gsap.to(S.view, { cx, cy, s: S.near, duration: 0.6, ease: 'power3.inOut', overwrite: true })
+    stepBack(0.6)
   }
 
   // The page's own scrolling and zooming stay out of it: two fingers are always the
   // room's, and so is one finger once zoomed in. A swipe up or down scrolls otherwise.
   useEffect(() => {
+    if (!touch) return
     const el = stageRef.current
     const claim = (e) => {
       if (!S.corner && e.cancelable && (S.zoomed || e.touches?.length > 1 || e.type === 'gesturestart')) e.preventDefault()
@@ -646,7 +667,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     const events = ['touchmove', 'gesturestart']
     events.forEach((n) => el.addEventListener(n, claim, { passive: false }))
     return () => events.forEach((n) => el.removeEventListener(n, claim))
-  }, [S])
+  }, [S, touch])
 
   const onClick = (e) => {
     if (S.corner) return
@@ -665,9 +686,9 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   const lookAt = (h) => {
     if (!h || S.corner) return
     S.fling = null
-    const ext = extent(S.w, S.h, scene.aspect, S.view.s)
+    const ext = extent(S.w, S.h, scene.aspect, S.glide ? S.near : S.view.s)
     const [cx, cy] = hold(h.tag, ext)
-    gsap.to(S.view, { cx, cy, duration: 0.8, ease: 'power3.inOut', overwrite: true })
+    gsap.to(S.view, { cx, cy, duration: 0.8, ease: 'power3.inOut', overwrite: 'auto' })
   }
 
   // ─── glide toward the open corner, and back out ──────────────────────────────
@@ -681,11 +702,11 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     const near = homeZoom(S.w, S.h, scene)
     if (!target) {
       setHot(null)
-      // step back, still facing whatever was open if the room is wider than the window
-      const cx = scene.id === 'tall' ? clampCenter([S.view.cx, S.home], extent(S.w, S.h, scene.aspect, near))[0] : 0.5
-      gsap.to(S.view, { cx, cy: S.home, s: near, duration: 1.0, ease: 'power3.inOut' })
+      S.near = near
+      stepBack(1)
       return
     }
+    S.glide = false
     setHot(target.id)
     S.hoverT = 0.45 // a quieter glow on the corner that's open
     const b = bounds(target.poly)
@@ -701,7 +722,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     const cx = (b.x0 + b.x1) / 2 + (wide ? 0.2 * ext[0] * dir : 0)
     const cy = (b.y0 + b.y1) / 2 + (wide ? 0 : 0.27 * ext[1])
     gsap.to(S.view, { cx, cy, s, duration: 1.0, ease: 'power3.inOut' })
-  }, [corner, S, scene, setHot])
+  }, [corner, S, scene, setHot, stepBack])
 
   return (
     <div
