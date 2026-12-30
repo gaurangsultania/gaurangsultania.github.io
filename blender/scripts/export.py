@@ -229,7 +229,9 @@ for cam_name, file, suffix, W, H, w in VIEWS:
             continue
         lo, hi = boxes[name]
         a, b = project((lo[0], lo[1], hi[2])), project((hi[0], lo[1], lo[2]))
-        curtains.append({'box': [round(v) for v in (a[0], a[1], b[0], b[1])], 'pivot': [round((a[0] + b[0]) / 2), round(a[1])], 'reach': round(b[1] - a[1]), 'amp': round(W * sway, 1), 'speed': .42, 'phase': len(curtains) * 1.7})
+        # how near its front is, so that things standing in front of it (the bed, the steamer) stay still
+        near = min(-(inv @ Vector((x, lo[1], z))).z for x in (lo[0], hi[0]) for z in (lo[2], hi[2]))
+        curtains.append({'depth': round(2.2 / near, 3), 'box': [round(v) for v in (a[0], a[1], b[0], b[1])], 'pivot': [round((a[0] + b[0]) / 2), round(a[1])], 'reach': round(b[1] - a[1]), 'amp': round(W * sway, 1), 'speed': .42, 'phase': len(curtains) * 1.7})
     art = lambda t: f'room/art/{t}{suffix}.webp'
     out = {
         '_readme': 'Written by blender/scripts/export.py (npm run room:export). Positions are pixels in the picture. The three numbers in "power" are day, sunset and night.',

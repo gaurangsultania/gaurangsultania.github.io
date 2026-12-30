@@ -32,7 +32,7 @@ uniform sampler2D uHover;  // r = hovered object, g = its blurred halo
 uniform sampler2D uSway;   // r = soft mask of regions that sway (the curtains)
 uniform vec4 uSwayA[${MAX_SWAYS}];   // box x0, y0, x1, y1
 uniform vec4 uSwayB[${MAX_SWAYS}];   // pivot x, pivot y, reach, amp
-uniform vec4 uSwayC[${MAX_SWAYS}];   // speed, phase, -, -
+uniform vec4 uSwayC[${MAX_SWAYS}];   // speed, phase, how near it is, -
 uniform int uSwayCount;
 
 uniform vec4 uGlowA[${MAX_GLOWS}];   // x, y, radius, how much it moves
@@ -111,6 +111,7 @@ void main() {
       vec4 cc = uSwayC[i];
       float w = clamp(abs(uvP.y - pv.y) / pv.z, 0.0, 1.0);
       w *= w;
+      w *= 1.0 - smoothstep(cc.z * 1.02, cc.z * 1.06, texture2D(uDepth, uvP).r); // not what stands in front
       float s = sin(uTime * cc.x + cc.y) + 0.35 * sin(uTime * cc.x * 2.3 + cc.y + uvP.y * 40.0);
       uvP.x -= pv.w * s * w * sw;
     }

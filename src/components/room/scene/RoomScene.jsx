@@ -235,7 +235,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     scene.sways.slice(0, MAX_SWAYS).forEach((r, i) => {
       swayA[i].set(...r.box)
       swayB[i].set(r.pivot[0], r.pivot[1], r.reach, r.amp)
-      swayC[i].set(r.speed ?? 0.6, r.phase ?? 0, 0, 0)
+      swayC[i].set(r.speed ?? 0.6, r.phase ?? 0, r.depth ?? 1, 0)
     })
 
     const glowA = Array.from({ length: MAX_GLOWS }, () => new THREE.Vector4())
