@@ -106,8 +106,8 @@ export default function Home() {
               </p>
             </footer>
             <div className="room-back">
-              <Glass size="sm" className="room-glass" onClick={() => switchView('room')}>
-                ← Back to the room
+              <Glass size="sm" className="room-glass" onClick={() => switchView('room')} aria-label="Back to the room">
+                ← <span className="room-back__long">Back to the room</span><span className="room-back__short">Room</span>
               </Glass>
             </div>
               </>
