@@ -65,7 +65,12 @@ If Blender isn't found, set `BLENDER` to its full path.
 
 ## Putting your changes on the website
 
-First, the six full pictures. This is slow without a good graphics card. They are saved as `blender/room-day.png`, `blender/room-day-tall.png` and so on.
+First, the ten full pictures. This is slow without a good graphics card. They are saved in `blender/`, for example:
+
+- `room-day.png`: for computers
+- `room-day-tall.png`: for phones
+- `room-day-close.png`: the part of the phone picture people see, twice as sharp, for when they zoom in
+- `room-sunset-clear.png`: sunset without the dust. Dust gives the light its haze but leaves a faint mottling, so sunset is made both ways and the next step joins them
 
 ```bash
 npm run room:render
@@ -77,7 +82,7 @@ If it stops halfway, this makes only the pictures that are left:
 npm run room:render -- continue
 ```
 
-Then this makes them small enough for the web and works out the click areas again, so they always match the picture. It also clears the faint mottling the dust leaves in the sunset picture's shadows, using the day and night pictures as a guide. Your full-size picture isn't changed. It takes under a minute.
+Then this makes them small enough for the web and works out the click areas again, so they always match the picture. For sunset, everything comes from the picture without dust, and only the soft haze is added from the dusty one. `HAZE` at the top of `scripts/export.py` sets how strong it is. Your full-size pictures aren't changed. It takes a few minutes.
 
 ```bash
 npm run room:export
