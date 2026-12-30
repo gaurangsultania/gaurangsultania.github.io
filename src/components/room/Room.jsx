@@ -24,19 +24,23 @@ import './room.css'
 
 const PANELS = {
   product: { title: 'Product', kicker: 'the desk', Body: WorkPanel },
-  tech: { title: 'Technology', kicker: 'the workbench', Body: WorkPanel },
+  tech: { title: 'Technology & Games', kicker: 'the workbench', Body: WorkPanel },
   work: { title: 'Work', kicker: 'everything I have made', Body: WorkPanel },
   music: { title: 'Music', kicker: 'the studio corner', Body: MusicPanel },
   reading: { title: 'Reading', kicker: 'the nook', Body: ReadingPanel },
   photos: { title: 'Photos', kicker: 'the pinboard', Body: PhotosPanel },
-  contact: { title: 'Say hello', kicker: 'the mailbox', Body: ContactPanel },
+  contact: { title: 'About', kicker: 'who lives here', Body: ContactPanel },
 }
+// the address says ?corner=about; ?corner=contact, its old name, still works
+const ALIASES = { about: 'contact' }
 
 export function useCorner() {
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const corner = PANELS[params.get('corner')] ? params.get('corner') : null
+  const asked = params.get('corner')
+  const id = ALIASES[asked] ?? asked
+  const corner = PANELS[id] ? id : null
 
   const open = useCallback(
     (id) => setParams({ corner: id }, { state: { fromRoom: true }, preventScrollReset: true }),
@@ -94,10 +98,16 @@ export default function Room() {
 
   // turning a phone or tablet swaps the upright view for the wide one
   useEffect(() => {
-    const onResize = () => setScene(pickScene())
+    let width = window.innerWidth
+    const onResize = () => {
+      setScene(pickScene())
+      // the page is held still behind an open panel, and the room must not slide away under it
+      if (corner && window.innerWidth !== width) requestAnimationFrame(() => scrollToTarget(sectionRef.current, { immediate: true }))
+      width = window.innerWidth
+    }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [])
+  }, [corner])
 
   const onFail = useCallback(() => setNoGL(true), [])
   const panel = corner && PANELS[corner]
@@ -112,7 +122,7 @@ export default function Room() {
       )}
       <p className={`room-hint${corner ? ' is-away' : ''}`}>
         <span className="room-hint--wide">Look around. The things in my room open up.</span>
-        <span className="room-hint--narrow">Swipe to look around, tap to open</span>
+        <span className="room-hint--narrow">Swipe or pinch to look around, tap to open</span>
       </p>
       <TimeSwitch scene={scene} still={!live} away={!!corner} />
 
@@ -153,7 +163,7 @@ export function RoomBar({ onListView }) {
       </Glass>
       <div className="room-bar__right">
         <Glass size="sm" className="room-glass" onClick={() => open('work')}>Work</Glass>
-        <Glass size="sm" className="room-glass" onClick={() => open('contact')}>Contact</Glass>
+        <Glass size="sm" className="room-glass" onClick={() => open('about')}>About</Glass>
         <Glass size="sm" className="room-glass" onClick={onListView} aria-label="List view">
           <span aria-hidden="true">☰</span>
           <span className="room-bar__wide">List view</span>

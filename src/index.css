@@ -339,6 +339,26 @@
   transform-origin: bottom;
 }
 
+/* on a phone's landing the sound switch is a round icon, clear of the
+   invitations in the middle: a crossed-out speaker, or the bars while it plays */
+.sound-muted {
+  display: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 639.98px) {
+  .sound-toggle.is-landing .lg { width: 44px; height: 44px; padding: 0; }
+  .sound-toggle.is-landing .sound-label { display: none; }
+  .sound-toggle.is-landing .sound-muted { display: block; }
+  .sound-toggle.is-landing .lg[aria-pressed='false'] .sound-bars { display: none; }
+  .sound-toggle.is-landing .sound-bars { height: 14px; gap: 3px; }
+  .sound-toggle.is-landing .sound-bars > span { width: 3px; }
+}
+
 .lg-caption {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, system-ui, sans-serif;
   font-size: 13px;

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { pictureUrl } from './config'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { pictureUrl, closePicture } from './config'
 import { sky } from './timeOfDay'
 import { TALL_BAND, TALL_CENTER } from './geometry'
 
@@ -17,16 +17,52 @@ export default function StaticScene({ scene, onOpen }) {
   const tall = scene.id === 'tall'
   const letter = W * (tall ? 0.0076 : 0.0072) // the label is mono, so counting letters sizes its plate
 
-  const edge = W * 0.02 // a cover crop trims the sides
   const band = H * TALL_BAND
   const top = H * TALL_CENTER - band / 2
   const boxRef = useRef(null)
+  // names stay inside what shows at first: a window squarer than the wide picture
+  // crops its sides, and the upright one starts in the middle
+  const [cropped, setCropped] = useState(0)
+  const labelX = (x, half) => {
+    const edge = (tall && (x < cropped || x > W - cropped) ? 0 : cropped) + W * (tall ? 0.01 : 0.02)
+    return Math.min(Math.max(x, half + edge), W - edge - half)
+  }
+
+  // the phone's own pinch zooms this one, and past a point it gets the sharper picture
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const view = window.visualViewport
+    const look = () => view.scale > 1.4 && setNear(true)
+    view?.addEventListener('resize', look)
+    return () => view?.removeEventListener('resize', look)
+  }, [])
+  const [close, setClose] = useState(null)
+  useEffect(() => {
+    setClose(null)
+    const next = near && closePicture(scene, time)
+    if (!next) return
+    // shown once it is here: a picture that never arrives would cover the room with a broken one
+    const img = new Image()
+    img.onload = () => setClose(next)
+    img.src = next.src
+    return () => (img.onload = null)
+  }, [near, scene, time])
 
   // start in the middle of the room
   useLayoutEffect(() => {
     const el = boxRef.current
     el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
   }, [scene])
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const { clientWidth, clientHeight } = boxRef.current
+      setCropped(Math.max(0, (W - ((tall ? H * TALL_BAND : H) * clientWidth) / clientHeight) / 2))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [tall, W, H])
 
   return (
     <div ref={boxRef} className="room-static-box">
@@ -39,9 +75,10 @@ export default function StaticScene({ scene, onOpen }) {
       aria-label="Gaurang's room"
     >
       <image href={pictureUrl(scene, time)} width={W} height={H} />
+      {close && <image key={close.src} href={close.src} y={close.part[0] * H} width={W} height={(close.part[1] - close.part[0]) * H} />}
       {scene.hotspots.map((h) => {
         const half = (h.label.length * letter) / 2 + letter * 1.4
-        const x = Math.min(Math.max(h.at[0], half + edge), W - edge - half)
+        const x = labelX(h.at[0], half)
         return (
           <g
             key={h.id}

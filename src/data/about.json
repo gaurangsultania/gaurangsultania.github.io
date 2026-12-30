@@ -1,0 +1,10 @@
+{
+  "_readme": "The About panel, and the About section in List view. 'intro' is the paragraph at the top. In 'links', 'label' is the name, 'text' is what it shows and 'url' is where it goes; an email's url starts with mailto:. The resume is the file public/resume.pdf: its buttons show only while that file is there.",
+  "intro": "Hi, I'm Gaurang. I see the best in things, and I like music. I take products apart to see why they work, then build my own, from a Chrome extension for ISB students to a driving game set in Hyderabad.",
+  "links": [
+    { "label": "Email", "text": "gaurangsultania5@gmail.com", "url": "mailto:gaurangsultania5@gmail.com" },
+    { "label": "LinkedIn", "text": "gaurangsultania", "url": "https://linkedin.com/in/gaurangsultania" },
+    { "label": "GitHub", "text": "gaurangsultania", "url": "https://github.com/gaurangsultania" },
+    { "label": "YouTube", "text": "Gaurang Sultania", "url": "https://www.youtube.com/@gaurangsultania7055" }
+  ]
+}

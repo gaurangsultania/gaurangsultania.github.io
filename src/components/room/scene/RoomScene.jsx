@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { gsap } from 'gsap'
-import { scenes, needed, pictureUrl } from './config'
+import { scenes, needed, pictureUrl, closePicture } from './config'
 import { sky, mixAt, blend } from './timeOfDay'
 import { vertex, fragment, MAX_GLOWS, MAX_SWAYS } from './shader'
 import {
-  clamp, extent, clampCenter, uvToScreen, screenToUv, parallaxOffset,
-  bounds, quadToMatrix3d, drawSoft, homeZoom, TALL_CENTER,
+  clamp, extent, clampCenter, clampView, uvToScreen, screenToUv, parallaxOffset,
+  bounds, quadToMatrix3d, drawSoft, homeZoom, TALL_CENTER, MAX_PINCH,
 } from './geometry'
 import { SCREENS, SCREEN_W, SCREEN_H } from './Screens'
 
@@ -30,7 +30,7 @@ const MASK_W = 1024
 
 // day, sunset, night
 const HAZE = { r: [0.86, 1.0, 0.16], g: [0.92, 0.62, 0.4], b: [0.98, 0.42, 0.5], a: [0.22, 0.2, 0.26] }
-const CITY_LIGHTS = [0, 0.55, 1]
+const CITY_LIGHTS = [0, 0, 1] // the towers' windows only show at night
 const NIGHT = [0, 0, 1]
 
 const rgb = (hex) => {
@@ -172,6 +172,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   const lookRefs = useRef([])
   const [hover, setHover] = useState(null)
   const [ready, setReady] = useState(false)
+  const [zoomed, setZoomed] = useState(false)
   const [touch] = useState(() => window.matchMedia('(hover: none)').matches)
 
   // everything the frame loop touches lives here, outside React
@@ -179,7 +180,12 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     // the upright view looks at the furniture, not the floor
     home: scene.id === 'tall' ? TALL_CENTER : 0.5,
     view: { cx: 0.5, cy: scene.id === 'tall' ? TALL_CENTER : 0.5, s: 1 },
-    fling: 0, // how fast a swipe is still carrying the view, uv per second
+    near: 1, // the zoom of the normal view
+    zoomed: false,
+    glide: false, // on its way back to the normal view
+    fling: null, // how fast a swipe is still carrying the view, uv per second
+    fingers: new Map(),
+    pinch: null,
     sides: [null, null], // the nearest object out of sight on the left and right
     phase: sky.phase(), // the light on screen; waits for its pictures to load
     pointer: [0, 0],
@@ -200,6 +206,22 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   openRef.current = onOpen
 
   const engine = useRef(null)
+
+  // where the view may be: the whole room while a corner is open, the normal band otherwise
+  const hold = useCallback(
+    (c, ext) => (S.corner ? clampCenter(c, ext) : clampView(c, ext, extent(S.w, S.h, scene.aspect, S.near), S.home)),
+    [S, scene]
+  )
+
+  // back to the normal view, still facing the same way if the room is wider than the window
+  const stepBack = useCallback(
+    (duration) => {
+      const [cx] = scene.id === 'tall' ? clampCenter([S.view.cx, S.home], extent(S.w, S.h, scene.aspect, S.near)) : [0.5]
+      S.glide = true
+      gsap.to(S.view, { cx, cy: S.home, s: S.near, duration, ease: 'power3.inOut', overwrite: true, onComplete: () => (S.glide = false) })
+    },
+    [S, scene]
+  )
 
   // ─── set up WebGL once ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -235,7 +257,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     scene.sways.slice(0, MAX_SWAYS).forEach((r, i) => {
       swayA[i].set(...r.box)
       swayB[i].set(r.pivot[0], r.pivot[1], r.reach, r.amp)
-      swayC[i].set(r.speed ?? 0.6, r.phase ?? 0, 0, 0)
+      swayC[i].set(r.speed ?? 0.6, r.phase ?? 0, r.depth ?? 1, 0)
     })
 
     const glowA = Array.from({ length: MAX_GLOWS }, () => new THREE.Vector4())
@@ -249,6 +271,9 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     const uniforms = {
       uFrom: { value: empty },
       uTo: { value: empty },
+      uSharp: { value: empty },
+      uSharpPart: { value: new THREE.Vector2(0, 1) },
+      uSharpAmt: { value: new THREE.Vector2() },
       uBlend: { value: 0 },
       uDepth: { value: empty },
       uGlass: { value: empty },
@@ -288,7 +313,12 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       if (!el) return
       S.w = el.clientWidth
       S.h = el.clientHeight
-      if (!S.corner && !gsap.isTweening(S.view)) S.view.s = homeZoom(S.w, S.h, scene)
+      const near = homeZoom(S.w, S.h, scene)
+      const was = S.near
+      S.near = near
+      // a new window size keeps how far you had pinched in
+      if (!S.corner && S.glide) stepBack(0.4)
+      else if (!S.corner) S.view.s *= near / was
       renderer.setSize(S.w, S.h, false)
       const pr = renderer.getPixelRatio()
       uniforms.uRes.value.set(S.w * pr, S.h * pr)
@@ -311,6 +341,36 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
         pictures[name] = t
       })
     }
+    // The sharper picture: fetched when someone zooms in, one time of day at a time.
+    const sharp = { name: null, texture: null, amt: 0, asked: null, failed: null, want: null, held: 0 }
+    const sharpen = (dt, a, b, t) => {
+      const name = t > 0.5 ? b : a
+      // while the light is passing through sunset on its way, sunset isn't worth fetching
+      sharp.held = sharp.want === name ? sharp.held + dt : 0
+      sharp.want = name
+      if (S.zoomed && sharp.held > (sharp.name ? 1.2 : 0.1) && sharp.name !== name && !sharp.asked && sharp.failed !== name) {
+        const next = closePicture(scene, name)
+        if (!next || renderer.capabilities.maxTextureSize < 4096) sharp.failed = name
+        else {
+          sharp.asked = name
+          loadTexture(loader, next.src, true)
+            .then((texture) => {
+              if (disposed) return texture.dispose()
+              renderer.initTexture(texture)
+              sharp.texture?.dispose()
+              Object.assign(sharp, { name, texture, amt: 0 })
+              uniforms.uSharp.value = texture
+              uniforms.uSharpPart.value.set(...next.part)
+            })
+            .catch(() => (sharp.failed = name))
+            .finally(() => (sharp.asked = null))
+        }
+      }
+      // stays while a corner glides in and out, so nothing pops
+      if (sharp.texture) sharp.amt = clamp(sharp.amt + dt / 0.45, 0, 1)
+      uniforms.uSharpAmt.value.set(sharp.name === a ? sharp.amt : 0, sharp.name === b ? sharp.amt : 0)
+    }
+
     const have = (phase) => needed(phase).every((n) => pictures[n])
 
     Promise.all([
@@ -344,6 +404,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       uniforms.uFrom.value = pictures[a] ?? pictures[b]
       uniforms.uTo.value = pictures[b] ?? pictures[a]
       uniforms.uBlend.value = t
+      sharpen(dt, a, b, t)
       const at = (v) => blend(v, S.phase)
       uniforms.uHaze.value.set(at(HAZE.r), at(HAZE.g), at(HAZE.b), at(HAZE.a))
       uniforms.uLights.value = at(CITY_LIGHTS)
@@ -358,7 +419,10 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       const t = clock.elapsedTime
 
       // phones drift on their own; desktops follow the mouse
-      if (touch) S.pointerT = [Math.sin(t * 0.31) * 0.45, Math.cos(t * 0.23) * 0.25]
+      if (touch) {
+        const calm = S.near / Math.max(S.near, S.view.s)
+        S.pointerT = [Math.sin(t * 0.31) * 0.45 * calm, Math.cos(t * 0.23) * 0.25 * calm]
+      }
       const k = 1 - Math.exp(-dt * 3.2)
       S.pointer[0] += (S.pointerT[0] - S.pointer[0]) * k
       S.pointer[1] += (S.pointerT[1] - S.pointer[1]) * k
@@ -368,12 +432,17 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       // in a squarish window the sides are cut off: the mouse looks over to them
       if (!touch && !S.corner && !gsap.isTweening(S.view)) S.view.cx = 0.5 + (S.pointer[0] * (1 - ext[0])) / 2
       // a swipe carries on a little after the finger lifts
-      if (S.fling && !S.drag && !S.corner) {
-        const to = S.view.cx + S.fling * dt
-        S.view.cx = clampCenter([to, S.view.cy], ext)[0]
-        S.fling = S.view.cx === to && Math.abs(S.fling) > 0.01 ? S.fling * Math.exp(-dt * 4.5) : 0
+      if (S.fling && !S.fingers.size && !S.corner) {
+        const to = [S.view.cx + S.fling[0] * dt, S.view.cy + S.fling[1] * dt]
+        const at = hold(to, ext)
+        ;[S.view.cx, S.view.cy] = at
+        // each direction stops by itself when it meets an edge
+        const v = S.fling.map((f, i) => (at[i] === to[i] ? f * Math.exp(-dt * 4.5) : 0))
+        S.fling = Math.hypot(...v) > 0.01 ? v : null
       }
       const center = clampCenter([S.view.cx, S.view.cy], ext)
+      const zoomed = touch && !S.corner && !S.glide && S.view.s > S.near * 1.04
+      if (zoomed !== S.zoomed) setZoomed((S.zoomed = zoomed))
       paint(dt)
       uniforms.uTime.value = t
       uniforms.uCenter.value.set(center[0], center[1])
@@ -393,13 +462,14 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
         // everything stays inside the window; on phones the name hangs below, centred
         const edge = touch ? 14 + h.label.length * 4.2 : 16
         const tx = clamp(x, edge, S.w - edge)
+        const ty = clamp(y, 20, S.h - 20) // or the browser scrolls to it when it gets the focus
         if (touch) {
           // out of sight, its name moves to the arrow on that side
           if (x < 0 && x > left) [left, sides[0]] = [x, h]
           if (x > S.w && x < right) [right, sides[1]] = [x, h]
-          el.classList.toggle('is-off', x < 0 || x > S.w)
+          el.classList.toggle('is-off', x < 0 || x > S.w || y < 0 || y > S.h)
         }
-        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`
       }
       if (touch) sides.forEach((h, i) => {
         const el = lookRefs.current[i]
@@ -444,6 +514,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       engine.current = null
       ro.disconnect()
       textures.forEach((t) => t.dispose())
+      sharp.texture?.dispose()
       glassTex.dispose()
       swayTex.dispose()
       hoverTex.dispose()
@@ -452,7 +523,7 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       mesh.geometry.dispose()
       renderer.dispose()
     }
-  }, [S, scene, touch, onFail])
+  }, [S, scene, touch, onFail, hold, stepBack])
 
   // run only while visible
   useEffect(() => {
@@ -499,39 +570,104 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
       // a sparkle can sit just outside its object, and names it by itself
       if (!S.corner && !e.target.closest?.('.room-tag, .room-look')) setHot(hitTest(x, y, 6))
     }
-    if (S.drag) {
-      const dx = x - S.drag.x
-      const was = S.view.cx
-      if (Math.abs(dx) > 6) S.drag.moved = true
+    if (S.fingers.has(e.pointerId)) S.fingers.set(e.pointerId, [x, y])
+    if (S.pinch) movePinch()
+    else if (S.drag && S.fingers.has(e.pointerId)) {
+      const { drag } = S
+      if (Math.hypot(x - drag.x, y - drag.y) > 6) drag.moved = true
+      const was = [S.view.cx, S.view.cy]
       const ext = extent(S.w, S.h, scene.aspect, S.view.s)
-      S.view.cx = clampCenter([S.drag.cx - (dx / S.w) * ext[0], S.view.cy], ext)[0]
-      const dt = Math.max(1, e.timeStamp - S.drag.t) / 1000
-      S.drag.t = e.timeStamp
-      S.drag.v += ((S.view.cx - was) / dt - S.drag.v) * 0.5
+      const now = hold([drag.cx - ((x - drag.x) / S.w) * ext[0], drag.cy - ((y - drag.y) / S.h) * ext[1]], ext)
+      ;[S.view.cx, S.view.cy] = now
+      const dt = Math.max(1, e.timeStamp - drag.t) / 1000
+      drag.t = e.timeStamp
+      drag.v = drag.v.map((v, i) => v + ((now[i] - was[i]) / dt - v) * 0.5)
     }
+  }
+
+  const startDrag = ([x, y], t, moved) => {
+    const ext = extent(S.w, S.h, scene.aspect, S.view.s)
+    const [cx, cy] = hold([S.view.cx, S.view.cy], ext)
+    S.drag = { x, y, cx, cy, moved, t, v: [0, 0] }
+  }
+
+  const spread = () => {
+    const [a, b] = [...S.fingers.values()]
+    return { d: Math.max(24, Math.hypot(a[0] - b[0], a[1] - b[1])), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
+  }
+
+  // the spot in the room between the two fingers stays between them
+  const startPinch = () => {
+    const ext = extent(S.w, S.h, scene.aspect, S.view.s)
+    const { d, mid } = spread()
+    gsap.killTweensOf(S.view)
+    S.glide = false
+    S.drag = null
+    S.pinch = { d, s: S.view.s, uv: screenToUv(mid, { w: S.w, h: S.h, center: hold([S.view.cx, S.view.cy], ext), ext }) }
+  }
+  const movePinch = () => {
+    const { d, mid } = spread()
+    S.view.s = clamp((S.pinch.s * d) / S.pinch.d, S.near, S.near * MAX_PINCH)
+    const ext = extent(S.w, S.h, scene.aspect, S.view.s)
+    const { uv } = S.pinch
+    ;[S.view.cx, S.view.cy] = hold([uv[0] - (mid[0] / S.w - 0.5) * ext[0], uv[1] - (mid[1] / S.h - 0.5) * ext[1]], ext)
   }
 
   const onPointerDown = (e) => {
-    if (e.pointerType === 'mouse' || S.corner) return
-    const [x] = local(e)
-    gsap.killTweensOf(S.view)
-    S.fling = 0
-    const ext = extent(S.w, S.h, scene.aspect, S.view.s)
-    S.drag = { x, cx: clampCenter([S.view.cx, S.view.cy], ext)[0], moved: false, t: e.timeStamp, v: 0 }
+    // with a mouse or trackpad about, a pinch on the screen is the browser's own zoom
+    if (e.pointerType === 'mouse' || S.corner || S.fingers.size > (touch ? 1 : 0)) return
+    // a finger can steer while the view steps back, but not stop it halfway
+    gsap.killTweensOf(S.view, S.glide ? 'cx' : undefined)
+    S.fling = null
+    S.fingers.set(e.pointerId, local(e))
+    if (S.fingers.size === 2) startPinch()
+    else startDrag(local(e), e.timeStamp, false)
   }
 
   const onPointerUp = (e) => {
-    const drag = S.drag
+    if (!S.fingers.delete(e.pointerId)) return
+    // the page can't be scrolled while zoomed in, so the whole room has to be in the window
+    const el = stageRef.current
+    if (!S.fingers.size && S.zoomed && Math.abs(el.getBoundingClientRect().top) > 2) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (S.pinch) {
+      // the finger that stays goes on moving the picture, and never counts as a tap
+      S.pinch = null
+      if (S.view.s < S.near * 1.04) S.view.s = S.near
+      startDrag([...S.fingers.values()][0], e.timeStamp, true)
+      return
+    }
+    const { drag } = S
     S.drag = null
     // a finger that stopped before lifting means "stay here"
-    if (drag?.moved && e.timeStamp - drag.t < 90) S.fling = clamp(drag.v, -2.5, 2.5)
-    if (drag?.moved || e.target.closest?.('.room-tag, .room-look')) return
-    if (e.pointerType !== 'mouse' && !S.corner) {
-      const [x, y] = local(e)
-      const id = hitTest(x, y, 24) // a fingertip is not a point
-      if (id) openRef.current(id)
-    }
+    if (drag?.moved && e.timeStamp - drag.t < 90) S.fling = drag.v.map((v) => clamp(v, -2.5, 2.5))
+    if (!drag || drag.moved || S.corner || e.target.closest?.('.room-tag, .room-look, .room-zoom-out')) return
+    const id = hitTest(...local(e), 24) // a fingertip is not a point
+    if (id) openRef.current(id)
   }
+
+  const letGo = () => {
+    S.fingers.clear()
+    S.drag = S.pinch = null
+  }
+
+  const zoomOut = (e) => {
+    e.stopPropagation()
+    S.fling = null
+    stepBack(0.6)
+  }
+
+  // The page's own scrolling and zooming stay out of it: two fingers are always the
+  // room's, and so is one finger once zoomed in. A swipe up or down scrolls otherwise.
+  useEffect(() => {
+    if (!touch) return
+    const el = stageRef.current
+    const claim = (e) => {
+      if (!S.corner && e.cancelable && (S.zoomed || e.touches?.length > 1 || e.type === 'gesturestart')) e.preventDefault()
+    }
+    const events = ['touchmove', 'gesturestart']
+    events.forEach((n) => el.addEventListener(n, claim, { passive: false }))
+    return () => events.forEach((n) => el.removeEventListener(n, claim))
+  }, [S, touch])
 
   const onClick = (e) => {
     if (S.corner) return
@@ -549,25 +685,28 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
   // turn to an object that is out of sight
   const lookAt = (h) => {
     if (!h || S.corner) return
-    S.fling = 0
-    const ext = extent(S.w, S.h, scene.aspect, S.view.s)
-    gsap.to(S.view, { cx: clampCenter([h.tag[0], S.view.cy], ext)[0], duration: 0.8, ease: 'power3.inOut', overwrite: true })
+    S.fling = null
+    const ext = extent(S.w, S.h, scene.aspect, S.glide ? S.near : S.view.s)
+    const [cx, cy] = hold(h.tag, ext)
+    gsap.to(S.view, { cx, cy, duration: 0.8, ease: 'power3.inOut', overwrite: 'auto' })
   }
 
   // ─── glide toward the open corner, and back out ──────────────────────────────
   useEffect(() => {
     S.corner = corner
+    S.fingers.clear()
+    S.drag = S.pinch = null
     const target = scene.hotspots.find((h) => h.id === (corner === 'work' ? 'product' : corner))
     gsap.killTweensOf(S.view)
-    S.fling = 0
+    S.fling = null
     const near = homeZoom(S.w, S.h, scene)
     if (!target) {
       setHot(null)
-      // step back, still facing whatever was open if the room is wider than the window
-      const cx = scene.id === 'tall' ? clampCenter([S.view.cx, S.home], extent(S.w, S.h, scene.aspect, near))[0] : 0.5
-      gsap.to(S.view, { cx, cy: S.home, s: near, duration: 1.0, ease: 'power3.inOut' })
+      S.near = near
+      stepBack(1)
       return
     }
+    S.glide = false
     setHot(target.id)
     S.hoverT = 0.45 // a quieter glow on the corner that's open
     const b = bounds(target.poly)
@@ -583,17 +722,17 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
     const cx = (b.x0 + b.x1) / 2 + (wide ? 0.2 * ext[0] * dir : 0)
     const cy = (b.y0 + b.y1) / 2 + (wide ? 0 : 0.27 * ext[1])
     gsap.to(S.view, { cx, cy, s, duration: 1.0, ease: 'power3.inOut' })
-  }, [corner, S, scene, setHot])
+  }, [corner, S, scene, setHot, stepBack])
 
   return (
     <div
       ref={stageRef}
-      className={`room-stage2${ready ? ' is-ready' : ''}${touch ? ' is-touch' : ''}`}
+      className={`room-stage2${ready ? ' is-ready' : ''}${touch ? ' is-touch' : ''}${zoomed ? ' is-zoomed' : ''}`}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onPointerLeave={onLeave}
-      onPointerCancel={() => (S.drag = null)}
+      onPointerCancel={letGo}
       onClick={onClick}
     >
       <canvas ref={canvasRef} className="room-canvas" aria-hidden="true" />
@@ -655,6 +794,11 @@ export default function RoomScene({ scene, corner, running, onOpen, onFail }) {
           </button>
         ))}
       </div>
+      {touch && (
+        <button type="button" className="room-zoom-out" onClick={zoomOut}>
+          Zoom out
+        </button>
+      )}
     </div>
   )
 }

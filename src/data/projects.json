@@ -31,6 +31,22 @@
     "caseStudyPageId": "2a6b3620ce21807dbfe9d27c2f2a0832"
   },
   {
+    "id": "446b3620-ce21-8137-b461-d167ddb903bc",
+    "slug": "hyderabad-hustle",
+    "name": "Hyderabad Hustle",
+    "tagline": "A small open-world drive through Hyderabad, in your browser",
+    "category": [
+      "Game",
+      "Vibe-Coding"
+    ],
+    "featured": true,
+    "link": "https://gaurangsultania.github.io/hyderabad-hustle/",
+    "order": 2.5,
+    "videoURL": "",
+    "attachmentURL": "",
+    "caseStudyPageId": "446b3620ce218137b461d167ddb903bc"
+  },
+  {
     "id": "34fb3620-ce21-8132-a9ef-d10a7b9f8999",
     "slug": "nothing-frame-01-in-app-experience",
     "name": "Nothing Frame 01 — In-App Experience",

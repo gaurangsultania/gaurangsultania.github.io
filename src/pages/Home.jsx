@@ -86,7 +86,7 @@ export default function Home() {
       </AnimatePresence>
 
       <main className="relative z-10">
-        <CosmicLanding opened={opened} onOpen={onOpen} onEntered={onEntered} reduced={reduced} />
+        <CosmicLanding opened={opened} entered={entered} onOpen={onOpen} onEntered={onEntered} reduced={reduced} />
 
         {opened && (
           <div id="after-cosmic">

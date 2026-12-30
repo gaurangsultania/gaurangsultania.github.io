@@ -14,6 +14,11 @@ function normalize(json, id) {
     size: json.size,
     aspect: W / H,
     pictures: { day: url(json.textures.day), sunset: url(json.textures.sunset), night: url(json.textures.night) },
+    // sharper pictures for zooming in on phones, of the part of the height they show
+    close: json.close && {
+      part: json.close.part,
+      pictures: { day: url(json.close.day), sunset: url(json.close.sunset), night: url(json.close.night) },
+    },
     depth: url(json.textures.depth),
     objects: url(json.textures.objects),
     focus: json.parallax.focus,
@@ -47,6 +52,14 @@ export function pictureUrl(scene, name) {
   if (scene.id === 'tall') return src
   const px = window.innerWidth * Math.min(window.devicePixelRatio || 1, 1.5)
   return px > 2000 && !navigator.connection?.saveData ? src : src.replace('.webp', '-2560.webp')
+}
+
+// The sharper picture for a closer look, or null if the one on screen is already the best.
+export function closePicture(scene, name) {
+  if (navigator.connection?.saveData) return null
+  if (scene.close) return { src: scene.close.pictures[name], part: scene.close.part }
+  const src = scene.pictures[name]
+  return src === pictureUrl(scene, name) ? null : { src, part: [0, 1] }
 }
 
 const loaded = new Map()

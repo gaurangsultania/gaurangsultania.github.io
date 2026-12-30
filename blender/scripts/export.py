@@ -24,23 +24,31 @@ CORNERS = [
     ('Reading', 'reading', 'Reading', "books I've read", 'Bed'),
     ('Music', 'music', 'Music', 'made at this desk', 'Music_Monitor'),
     ('Product', 'product', 'Product', 'case studies', 'Monitor'),
-    ('Technology', 'tech', 'Technology', 'things I built', 'Tech_Laptop'),
+    ('Technology', 'tech', 'Technology & Games', 'things I built', 'Tech_Laptop'),
 ]
 GLASS = 6
+# plaster, wood grain and wool are the first to go when these drop
+QUALITY = {'full': 92, '-2560': 90, '-tall': 79, 'close': 90}
 STEP = 36  # each number is multiplied by this, so the map can be looked at
-VIEWS = [('Camera_Wide', 'scene.json', '', 3840, 2160, 1920), ('Camera_Tall', 'scene.portrait.json', '-tall', 1440, 2880, 960)]
+CLOSE = (.1875, .6875)  # the part of the tall picture that `close` shows, as in render.py
+HAZE = .45  # how much of the haze from the dusty sunset goes over the clear one
+VIEWS = [('Camera_Wide', 'scene.json', '', 3840, 2160, 1920), ('Camera_Tall', 'scene.portrait.json', '-tall', 1920, 3840, 960)]
 SCREENS = [('Music_Monitor', 'Monitor_Screen', 'meters'), ('Tech_Laptop', 'Laptop_Screen', 'caret'), ('Smart_Display', 'Display_Screen', 'clock')]
 # lights that move: object or lamp, reach in metres, colour, how they move, and how strongly by day, at sunset and at night
 GLOWS = [
-    ('Music_Lamp_Night', .75, '#ffb471', 'steady', (0, .05, .07)),
-    ('Bedside_Lamp_Night', .7, '#ffa257', 'steady', (0, .05, .07)),
-    ('Bulb_1_Night', .3, '#ffb576', 'twinkle', (0, .14, .2)),
-    ('Bulb_2_Night', .3, '#ffb576', 'twinkle', (0, .14, .2)),
-    ('Bulb_3_Night', .3, '#ffb576', 'twinkle', (0, .14, .2)),
+    ('Music_Lamp_Night', .75, '#ffb471', 'steady', (0, 0, .07)),
+    ('Bedside_Lamp_Night', .7, '#ffa257', 'steady', (0, 0, .07)),
+    ('Bulb_1_Night', .3, '#ffb576', 'twinkle', (0, 0, .2)),
+    ('Bulb_2_Night', .3, '#ffb576', 'twinkle', (0, 0, .2)),
+    ('Bulb_3_Night', .3, '#ffb576', 'twinkle', (0, 0, .2)),
     ('Monitor_Glow_Night', .95, '#3d6dff', 'screen', (.01, .04, .07)),
     ('Laptop_Glow_Night', .6, '#3d6dff', 'screen', (.01, .04, .07)),
     ('Music_Monitor_Glow_Night', .6, '#9fc3c0', 'screen', (.01, .04, .06)),
 ]
+
+# things that hang and sway: object, and how far its lower end moves (as a share of the picture's width).
+# Their areas mustn't overlap. The creeper on the rod hangs in front of Curtain_R and moves with it.
+SWAYS = [('Curtain_L', .0012), ('Curtain_R', .0012), ('Plant_Shelf', .0007)]
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(os.path.dirname(HERE), 'room.blend'))
 scene = bpy.data.scenes['Night']
@@ -118,11 +126,59 @@ def hull(p):
     return half(p) + half(p[::-1])
 
 
+def box(a, r):
+    a = np.pad(a, ((r + 1, r), (r + 1, r)), mode='edge').cumsum(0, dtype=np.float64).cumsum(1)
+    n = 2 * r + 1
+    return ((a[n:, n:] - a[:-n, n:] - a[n:, :-n] + a[:-n, :-n]) / (n * n)).astype(np.float32)
+
+
+def pixels(im):
+    px = np.empty(len(im.pixels), np.float32)
+    im.pixels.foreach_get(px)
+    return px.reshape(im.size[1], im.size[0], -1)
+
+
+def write(im, px):
+    im.pixels.foreach_set(px.ravel())
+
+
+def halve(a):
+    h, w = a.shape[0] // 2 * 2, a.shape[1] // 2 * 2
+    a = a[:h, :w]
+    return (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
+
+
+def grow(a, shape):
+    """Smoothly enlarges a small map to `shape`."""
+    for axis, n in enumerate(shape):
+        at = np.clip((np.arange(n) + .5) * a.shape[axis] / n - .5, 0, a.shape[axis] - 1)
+        lo = np.minimum(at.astype(int), a.shape[axis] - 2)
+        t = (at - lo).astype(np.float32).reshape((-1, 1) if axis == 0 else (1, -1))
+        a = np.take(a, lo, axis) * (1 - t) + np.take(a, lo + 1, axis) * t
+    return a
+
+
+def add_haze(clear, dusty):
+    """The dust in the sunset light glows, but it also leaves a mottling. `clear` is the same
+    picture without the dust, so every colour and edge comes from there. From `dusty` comes only
+    how much brighter and flatter each area gets, which is too coarse to carry the mottling."""
+    r, eps = 14, 1e-6  # a larger eps smooths plaster and wood grain away
+    out = clear.copy()
+    small, there = halve(clear), dusty if dusty.shape[0] * 2 == clear.shape[0] else halve(dusty)
+    for c in range(3):
+        I, p = small[..., c], there[..., c]
+        mi, mp = box(I, r), box(p, r)
+        a = np.clip((box(I * p, r) - mi * mp) / (box(I * I, r) - mi * mi + eps), 0, 1)
+        a, b = box(a, r), box(mp - a * mi, r)
+        hazy = grow(a, clear.shape[:2]) * clear[..., c] + grow(b, clear.shape[:2])
+        out[..., c] += (hazy - clear[..., c]) * HAZE
+    return np.clip(out, 0, 1)
+
+
 os.makedirs(ART, exist_ok=True)
 web = bpy.data.scenes.new('Web')  # only holds the settings for saving web pictures, colours untouched
 web.view_settings.view_transform = 'Standard'
 web.render.image_settings.file_format = 'WEBP'
-web.render.image_settings.quality = 82
 for cam_name, file, suffix, W, H, w in VIEWS:
     cam = bpy.data.objects[cam_name]
     c, mw = cam.data, cam.matrix_world
@@ -145,8 +201,8 @@ for cam_name, file, suffix, W, H, w in VIEWS:
                 continue
             k = tag[hit[2]]
             ids[y, x] = k
-            if k != GLASS:  # the city stays infinitely far away
-                depth[y, x] = min(1, 2.2 / (hit[3] / d.length))
+            # the city is far away, but not so far that the window frame bends against it
+            depth[y, x] = .2 if k == GLASS else min(1, 2.2 / (hit[3] / d.length))
     depth = depth[::2, ::2]  # its edges are blurred anyway
     dh, dw = depth.shape
     # near things win at the edges, then a small blur, so nothing tears as the view shifts
@@ -166,7 +222,7 @@ for cam_name, file, suffix, W, H, w in VIEWS:
         lo, hi = boxes[main]
         # the bed's sparkle sits on top; on phones, where names always show, so do two
         # others, with the name above, or it would cover the thing it points at
-        above = bool(suffix) and key in ('photos', 'product')
+        above = bool(suffix) and key in ('photos', 'product', 'music')
         on_top = above or key == 'reading'
         tag_at = project(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] if on_top else (lo[2] + hi[2]) / 2))
         tag_at[0] = min(max(tag_at[0], W * .03), W * .97)
@@ -185,16 +241,21 @@ for cam_name, file, suffix, W, H, w in VIEWS:
         p = bpy.data.objects[name].matrix_world.translation
         glows.append({'at': [round(v) for v in project(p)], 'r': round(reach * f * W / -(inv @ p).z), 'color': colour, 'mode': mode, 'power': list(power)})
     curtains = []
-    for name in ('Curtain_L', 'Curtain_R'):
+    for name, sway in SWAYS:
+        if name not in boxes:
+            continue
         lo, hi = boxes[name]
         a, b = project((lo[0], lo[1], hi[2])), project((hi[0], lo[1], lo[2]))
-        curtains.append({'box': [round(v) for v in (a[0], a[1], b[0], b[1])], 'pivot': [round((a[0] + b[0]) / 2), round(a[1])], 'reach': round(b[1] - a[1]), 'amp': round(W * .0012, 1), 'speed': .42, 'phase': len(curtains) * 1.7})
+        # how near its front is, so that things standing in front of it (the bed, the steamer) stay still
+        near = min(-(inv @ Vector((x, lo[1], z))).z for x in (lo[0], hi[0]) for z in (lo[2], hi[2]))
+        curtains.append({'depth': round(2.2 / near, 3), 'box': [round(v) for v in (a[0], a[1], b[0], b[1])], 'pivot': [round((a[0] + b[0]) / 2), round(a[1])], 'reach': round(b[1] - a[1]), 'amp': round(W * sway, 1), 'speed': .42, 'phase': len(curtains) * 1.7})
     art = lambda t: f'room/art/{t}{suffix}.webp'
     out = {
         '_readme': 'Written by blender/scripts/export.py (npm run room:export). Positions are pixels in the picture. The three numbers in "power" are day, sunset and night.',
         'size': [W, H],
         'textures': {'day': art('day'), 'sunset': art('sunset'), 'night': art('night'), 'depth': f'room/art/depth{suffix}.png', 'objects': f'room/art/objects{suffix}.png'},
-        'parallax': {'focus': .34, 'strength': .02},
+        **({'close': {'part': list(CLOSE), **{t: f'room/art/{t}-close.webp' for t in ('day', 'sunset', 'night')}}} if suffix else {}),
+        'parallax': {'focus': .34, 'strength': .012},
         'hotspots': spots, 'screens': quads, 'glows': glows, 'sways': curtains,
     }
     with open(os.path.join(DATA, file), 'w') as fh:
@@ -202,13 +263,36 @@ for cam_name, file, suffix, W, H, w in VIEWS:
     print('Wrote', file, {s['id']: s['tag'] for s in spots}, flush=True)
 
     for time in ('day', 'sunset', 'night'):
-        full = os.path.join(os.path.dirname(HERE), f'room-{time}{suffix}.png')
-        if not os.path.exists(full):
+        full = lambda kind: os.path.join(os.path.dirname(HERE), f'room-{time}{kind}.png')
+        if not os.path.exists(full(suffix)):
             continue
-        im = bpy.data.images.load(full)
+        im = bpy.data.images.load(full(suffix))
+        px = pixels(im)[..., :3]
+        # sunset without the dust, for laptops the whole picture and for phones the close one
+        source = '-close' if suffix else '-clear'
+        source = full(f'-clear{source}' if suffix and time == 'sunset' else source)
+        if (suffix or time == 'sunset') and os.path.exists(source):
+            sharp = bpy.data.images.load(source)
+            detail = pixels(sharp)[..., :3]
+            if suffix:
+                # rows count from the bottom here
+                lo, hi = round((1 - CLOSE[1]) * H), round((1 - CLOSE[0]) * H)
+                if time == 'sunset':
+                    detail = add_haze(detail, px[lo:hi])
+                # the phone picture is the close one made smaller, so zooming in changes nothing but the detail
+                rise = np.clip(np.minimum(np.arange(hi - lo), np.arange(hi - lo)[::-1]) / 40, 0, 1)[:, None, None]
+                px[lo:hi] += (halve(detail) - px[lo:hi]) * rise
+                write(sharp, np.dstack([detail, np.ones(detail.shape[:2], np.float32)]))
+                web.render.image_settings.quality = QUALITY['close']
+                sharp.save_render(os.path.join(ART, f'{time}-close.webp'), scene=web)
+            else:
+                px = add_haze(detail, px)
+            bpy.data.images.remove(sharp)
+            write(im, np.dstack([px, np.ones(px.shape[:2], np.float32)]))
         for width, end in ((W, ''),) if suffix else ((W, ''), (2560, '-2560')):
             if width != W:
                 im.scale(width, round(width * H / W))
+            web.render.image_settings.quality = QUALITY[suffix or end or 'full']
             im.save_render(os.path.join(ART, f'{time}{suffix}{end}.webp'), scene=web)
         bpy.data.images.remove(im)
         print('Wrote', f'{time}{suffix}.webp', flush=True)

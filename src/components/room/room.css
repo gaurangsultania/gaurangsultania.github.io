@@ -4,7 +4,7 @@
   position: relative;
   height: 100vh;
   height: 100svh;
-  min-height: 520px;
+  min-height: 320px;
   overflow: hidden;
   background: var(--ob-bg);
 }
@@ -12,7 +12,10 @@
 .room-stage2 {
   position: absolute;
   inset: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 .room-canvas {
@@ -25,6 +28,7 @@
   transition: opacity 1.2s ease;
 }
 .room-stage2.is-ready .room-canvas { opacity: 1; }
+.room-stage2.is-touch { touch-action: pan-y; } /* two fingers are the room's own zoom there */
 
 /* ─── Live screens, projected onto the painting ────────────────────────────── */
 
@@ -43,27 +47,27 @@
 .scr { position: relative; width: 100%; height: 100%; overflow: hidden; mix-blend-mode: screen; }
 .scr-meters i {
   position: absolute;
-  bottom: 5.5%;
-  width: 1.1%;
+  bottom: 2.7%;
+  width: 0.8%;
   height: 11%;
   background: linear-gradient(#ffb35c, #4fd0c4 40%);
   transform-origin: bottom;
   animation: scr-level 1.4s ease-in-out infinite alternate;
 }
-.scr-meters i:nth-child(1) { left: 14.5%; }
-.scr-meters i:nth-child(2) { left: 20.4%; }
-.scr-meters i:nth-child(3) { left: 26.4%; }
-.scr-meters i:nth-child(4) { left: 32.4%; }
-.scr-meters i:nth-child(5) { left: 38.3%; }
-.scr-meters i:nth-child(6) { left: 44.2%; }
-.scr-meters i:nth-child(7) { left: 50.2%; }
-.scr-meters i:nth-child(8) { left: 56.1%; }
-.scr-meters i:nth-child(9) { left: 62.1%; }
-.scr-meters i:nth-child(10) { left: 68.1%; }
-.scr-meters i:nth-child(11) { left: 74.0%; }
-.scr-meters i:nth-child(12) { left: 80.0%; }
-.scr-meters i:nth-child(13) { left: 85.9%; }
-.scr-meters i:nth-child(14) { left: 91.9%; }
+.scr-meters i:nth-child(1) { left: 17.4%; }
+.scr-meters i:nth-child(2) { left: 23.5%; }
+.scr-meters i:nth-child(3) { left: 29.6%; }
+.scr-meters i:nth-child(4) { left: 35.7%; }
+.scr-meters i:nth-child(5) { left: 41.8%; }
+.scr-meters i:nth-child(6) { left: 47.9%; }
+.scr-meters i:nth-child(7) { left: 54.0%; }
+.scr-meters i:nth-child(8) { left: 60.1%; }
+.scr-meters i:nth-child(9) { left: 66.2%; }
+.scr-meters i:nth-child(10) { left: 72.3%; }
+.scr-meters i:nth-child(11) { left: 78.4%; }
+.scr-meters i:nth-child(12) { left: 84.5%; }
+.scr-meters i:nth-child(13) { left: 90.6%; }
+.scr-meters i:nth-child(14) { left: 96.7%; }
 @keyframes scr-level {
   0% { transform: scaleY(0.2); } 30% { transform: scaleY(0.75); } 55% { transform: scaleY(0.4); }
   80% { transform: scaleY(1); } 100% { transform: scaleY(0.5); }
@@ -146,12 +150,13 @@
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   opacity: 0;
+  pointer-events: none; /* an unseen name must not cover its neighbour */
   transform: translateX(-6px);
   transition: opacity 0.25s ease, transform 0.35s var(--ob-ease);
 }
 .room-tag__label em { font: 400 12px/1.1 var(--ob-mono); color: var(--ob-text); }
 .room-tag.is-hot .room-tag__label,
-.room-tag:focus-visible .room-tag__label { opacity: 1; transform: none; }
+.room-tag:focus-visible .room-tag__label { opacity: 1; transform: none; pointer-events: auto; }
 .room-tag.is-hot .room-tag__spark { animation-duration: 1s; }
 /* objects by the right wall name themselves leftwards, or the edge cuts the label */
 .room-stage2:not(.is-touch) .room-tag--flip .room-tag__label { position: absolute; right: 20px; }
@@ -161,6 +166,7 @@
   left: 0;
   top: 12px;
   opacity: 1;
+  pointer-events: auto;
   transform: translateX(-50%);
   font-size: 12px;
   padding: 7px 10px 8px;
@@ -215,10 +221,34 @@
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
-.room-hint.is-away { opacity: 0; }
+.room-hint.is-away,
+.room-stage2.is-zoomed ~ .room-hint { opacity: 0; }
+
+/* pinched in: a finger moves the picture every way, and this leads back out */
+.room-stage2.is-touch.is-zoomed { touch-action: none; }
+.room-zoom-out {
+  position: absolute;
+  left: 50%;
+  bottom: 68px;
+  min-height: 44px;
+  padding: 0 18px;
+  font: 500 12px/1 var(--ob-mono);
+  color: var(--ob-title);
+  background: rgba(18, 16, 23, 0.78);
+  border: 1px solid var(--ob-line-strong);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+.room-stage2.is-zoomed .room-zoom-out { opacity: 1; visibility: visible; }
 .room-hint .room-hint--narrow { display: none; }
+@media (max-width: 600px) { .room-hint { bottom: 76px; } }
 @media (hover: none) {
-  .room-hint { bottom: 76px; }
+  .room-hint { bottom: 76px; font-size: min(12px, 3.3vw); }
   .room-hint .room-hint--wide { display: none; }
   .room-hint .room-hint--narrow { display: inline-block; }
 }
@@ -287,6 +317,10 @@ html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
   left: 20px;
   bottom: 20px;
   z-index: 50;
+}
+/* on phones it comes to rest under the footer, so it never sits on the last links */
+@media (max-width: 640px) {
+  .room-back { position: sticky; width: max-content; margin: 0 0 20px 20px; }
 }
 .room-back .lg.room-glass { background: rgba(18, 16, 23, 0.88); }
 
@@ -373,7 +407,6 @@ html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
 .room-listening__bars i { width: 3px; height: 100%; background: currentColor; transform-origin: bottom; animation: scr-level 1.3s ease-in-out infinite alternate; }
 .room-listening__bars i:nth-child(2) { animation-duration: 0.9s; }
 .room-listening__bars i:nth-child(3) { animation-duration: 1.6s; }
-.room-panel__line { font: 400 34px/1.18 var(--ob-serif); color: var(--ob-title); text-wrap: balance; }
 .room-panel__part { margin-top: 40px; }
 .room-panel__sub { font: 400 26px/1.1 var(--ob-serif); color: var(--ob-title); margin-bottom: 6px; }
 
@@ -396,13 +429,13 @@ html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
   }
   .room-panel__head { padding: 24px 0 18px; }
   .room-panel__title { font-size: 38px; }
-  .room-panel__line { font-size: 30px; }
   .room-panel__body { padding-top: 20px; padding-bottom: 36px; }
 }
 
 .lg.room-tabs { width: fit-content; max-width: 100%; margin-bottom: 20px; }
 @media (max-width: 360px) {
   .room-tabs .lg-item { padding: 0.5rem 0.8rem; }
+  .room-panel__title { font-size: 36px; } /* 'Technology & Games' on one line */
 }
 
 /* one plain list for projects, books and posts: hairlines, no boxes */
@@ -452,6 +485,20 @@ html.in-room .lg[aria-pressed] { background: rgba(18, 16, 23, 0.66); }
 .room-videos iframe { height: 100%; }
 .room-videos figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 10px; }
 .room-videos .room-row__meta { margin-top: 0; }
+
+/* About: a short paragraph, then the resume and the links as one list */
+.room-about__intro { font: 400 25px/1.36 var(--ob-serif); color: var(--ob-title); text-wrap: pretty; }
+.room-about__list { margin-top: 28px; border-top: 1px solid var(--ob-line); }
+.room-about__row { display: flex; align-items: center; gap: 14px; min-height: 64px; color: inherit; text-decoration: none; }
+.room-about__row .room-row__name { flex: 1; }
+.room-about__text { font-size: 13px; line-height: 1.4; color: var(--ob-text); }
+.room-about__actions { display: flex; gap: 10px; }
+.room-about__actions .lg { min-height: 44px; }
+@media (max-width: 640px) {
+  .room-about__intro { font-size: 22px; }
+  .room-about__list { margin-top: 22px; }
+  .room-about__row { min-height: 60px; }
+}
 
 .room-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 

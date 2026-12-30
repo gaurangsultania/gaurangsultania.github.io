@@ -7,7 +7,8 @@ import { sky, clock } from './timeOfDay'
 export const SCREEN_W = 400
 export const SCREEN_H = 250
 
-// the mixer under the music session: levels that never quite settle
+// the mixer under the music session: levels that never quite settle. The picture has 16; the
+// speaker stands in front of the first two, so those are left alone
 const Meters = () => (
   <div className="scr scr-meters">
     {Array.from({ length: 14 }, (_, i) => (
